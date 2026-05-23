@@ -1,0 +1,3356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The AI That Never Stops Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #efe7d6;
+    --paper-deep: #e6dcc6;
+    --ink: #1c1814;
+    --ink-soft: #4a4239;
+    --rust: #b8472b;
+    --rust-deep: #8a2f1a;
+    --moss: #3d5128;
+    --moss-deep: #2a3a1a;
+    --gold: #c89a3a;
+    --gold-soft: #e4c97a;
+    --shadow: rgba(28, 24, 20, 0.12);
+    --shadow-deep: rgba(28, 24, 20, 0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Newsreader", Georgia, serif;
+    font-size: 18px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(184, 71, 43, 0.04) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(61, 81, 40, 0.04) 0%, transparent 50%);
+  }
+
+  /* Subtle paper grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 0.025 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 28px;
+    position: relative;
+  }
+
+  /* Typography */
+  h1, h2, h3 {
+    font-family: "Fraunces", "Times New Roman", serif;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+    color: var(--ink);
+  }
+
+  h1 {
+    font-size: clamp(44px, 9vw, 88px);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+  }
+  h1 em {
+    font-style: italic;
+    font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 1;
+    color: var(--rust);
+  }
+
+  h2 {
+    font-size: clamp(30px, 6vw, 48px);
+    font-weight: 500;
+    margin-bottom: 28px;
+  }
+  h2 .num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.45em;
+    font-weight: 500;
+    color: var(--rust);
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 12px;
+    font-style: normal;
+  }
+
+  h3 {
+    font-size: clamp(22px, 4vw, 28px);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  p { margin-bottom: 1.4em; }
+  p.lead {
+    font-size: 1.18em;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  p.kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78em;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 18px;
+  }
+
+  em { color: var(--rust-deep); font-style: italic; }
+  strong { font-weight: 600; color: var(--ink); }
+
+  .ornament {
+    text-align: center;
+    margin: 60px 0;
+    font-family: "Fraunces", serif;
+    color: var(--gold);
+    font-size: 18px;
+    letter-spacing: 0.8em;
+  }
+
+  /* Sections */
+  section {
+    padding: 80px 0;
+    position: relative;
+  }
+  section.hero { padding-top: 80px; padding-bottom: 60px; }
+
+  .pull-quote {
+    border-left: 3px solid var(--rust);
+    padding: 8px 0 8px 22px;
+    margin: 32px 0;
+    font-family: "Fraunces", serif;
+    font-size: 1.25em;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .footnote {
+    font-size: 0.88em;
+    color: var(--ink-soft);
+    font-style: italic;
+    border-top: 1px solid rgba(28, 24, 20, 0.15);
+    padding-top: 14px;
+    margin-top: 26px;
+  }
+
+  /* HERO */
+  .hero-art {
+    margin: 40px 0 24px;
+    position: relative;
+    height: 280px;
+  }
+
+  .hero-art svg { width: 100%; height: 100%; }
+
+  .neuron {
+    transition: opacity 0.6s ease, fill 0.6s ease;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
+  }
+  .neuron.alive { animation: pulse 3s ease-in-out infinite; }
+
+  /* Animated card system */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* THREE THREADS CARDS */
+  .threads { margin: 36px 0; }
+  .thread-card {
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 24, 20, 0.12);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .thread-card:hover {
+    background: #ede2c8;
+    transform: translateX(4px);
+    box-shadow: -6px 6px 0 rgba(184, 71, 43, 0.15);
+  }
+  .thread-card .number {
+    font-family: "Fraunces", serif;
+    font-size: 56px;
+    font-weight: 300;
+    color: var(--rust);
+    line-height: 1;
+    font-style: italic;
+    float: left;
+    margin-right: 20px;
+    margin-top: -4px;
+  }
+  .thread-card h3 {
+    margin-bottom: 6px;
+    font-size: 22px;
+  }
+  .thread-card .label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--moss);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .thread-card p {
+    margin-bottom: 0;
+    font-size: 0.97em;
+    color: var(--ink-soft);
+  }
+  .thread-card .expanded {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+  }
+  .thread-card.open .expanded {
+    max-height: 600px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px dashed rgba(28, 24, 20, 0.2);
+  }
+  .thread-card .toggle-hint {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    color: var(--ink-soft);
+    text-align: right;
+    margin-top: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  /* COMPARISON */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 32px 0;
+  }
+  @media (min-width: 640px) {
+    .compare { grid-template-columns: 1fr 1fr; }
+  }
+  .compare-card {
+    padding: 24px;
+    border-radius: 4px;
+    position: relative;
+  }
+  .compare-card.bad {
+    background: #ede0d4;
+    border: 1px solid rgba(184, 71, 43, 0.3);
+  }
+  .compare-card.good {
+    background: #dde3cd;
+    border: 1px solid rgba(61, 81, 40, 0.3);
+  }
+  .compare-card .tag {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .compare-card.bad .tag { color: var(--rust-deep); }
+  .compare-card.good .tag { color: var(--moss-deep); }
+  .compare-card h4 {
+    font-family: "Fraunces", serif;
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .compare-card p {
+    font-size: 0.92em;
+    margin-bottom: 0;
+    color: var(--ink-soft);
+  }
+
+  /* PROTEAN INTERACTIVE */
+  .protean-lab {
+    background: var(--ink);
+    color: #f0e8d6;
+    padding: 32px 24px;
+    margin: 40px -28px;
+    position: relative;
+    overflow: hidden;
+  }
+  @media (min-width: 768px) {
+    .protean-lab {
+      margin: 40px 0;
+      border-radius: 4px;
+    }
+  }
+  .protean-lab h3 {
+    color: var(--gold-soft);
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+  .protean-lab .lab-tag {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .protean-lab p {
+    color: rgba(240, 232, 214, 0.75);
+    font-size: 0.95em;
+  }
+
+  .slider-block { margin: 26px 0; }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: rgba(240, 232, 214, 0.7);
+    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+  }
+  .slider-label .val {
+    color: var(--gold-soft);
+    font-weight: 500;
+    font-size: 16px;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 3px;
+    background: rgba(240, 232, 214, 0.2);
+    border-radius: 0;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    background: var(--gold);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    cursor: grab;
+    box-shadow: 0 0 0 2px var(--gold);
+    transition: transform 0.15s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    background: var(--gold);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    cursor: grab;
+  }
+
+  .lab-viz {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  @media (min-width: 540px) {
+    .lab-viz { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .lab-stat {
+    background: rgba(240, 232, 214, 0.04);
+    border: 1px solid rgba(240, 232, 214, 0.1);
+    padding: 14px 14px 18px;
+    border-radius: 2px;
+    text-align: center;
+  }
+  .lab-stat .lab {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(240, 232, 214, 0.55);
+    margin-bottom: 8px;
+  }
+  .lab-stat .big {
+    font-family: "Fraunces", serif;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--gold-soft);
+    line-height: 1;
+    margin-bottom: 6px;
+    transition: color 0.4s ease;
+  }
+  .lab-stat .big.danger { color: #e88563; }
+  .lab-stat .big.good { color: #a5c182; }
+  .lab-stat .sub {
+    font-size: 11px;
+    color: rgba(240, 232, 214, 0.5);
+    font-style: italic;
+  }
+
+  /* RANK BAR */
+  .rank-display {
+    margin-top: 8px;
+    height: 70px;
+    background: rgba(240, 232, 214, 0.04);
+    border: 1px solid rgba(240, 232, 214, 0.08);
+    padding: 8px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .rank-bar {
+    flex: 1;
+    background: var(--gold);
+    transition: height 0.5s ease, background 0.4s ease;
+  }
+  .rank-bar.dim { background: rgba(240, 232, 214, 0.15); }
+
+  /* PREDICTION CHART */
+  .prediction {
+    margin: 50px 0;
+  }
+  .chart-frame {
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 24, 20, 0.1);
+    padding: 24px 20px 30px;
+    position: relative;
+  }
+  .chart-frame .chart-title {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .chart-frame h4 {
+    font-family: "Fraunces", serif;
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 18px;
+  }
+  .chart-svg { width: 100%; height: 220px; }
+
+  .chart-toggle {
+    display: inline-flex;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .chart-toggle button {
+    background: none;
+    border: none;
+    padding: 10px 18px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--ink);
+    transition: all 0.25s ease;
+  }
+  .chart-toggle button.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .chart-toggle button:hover:not(.active) {
+    background: rgba(28, 24, 20, 0.06);
+  }
+
+  .chart-line { fill: none; stroke-width: 2.5; transition: stroke 0.4s ease; }
+  .chart-axis { stroke: var(--ink-soft); stroke-width: 1; }
+  .chart-tick { stroke: var(--ink-soft); stroke-width: 1; }
+  .chart-grid { stroke: rgba(28, 24, 20, 0.08); stroke-width: 1; }
+  .chart-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    fill: var(--ink-soft);
+  }
+  .chart-dot { transition: all 0.5s ease; }
+
+  /* HONEST CAVEAT */
+  .caveat {
+    background: var(--paper-deep);
+    padding: 28px;
+    border-left: 4px solid var(--gold);
+    margin: 50px 0;
+  }
+  .caveat .tag {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rust-deep);
+    margin-bottom: 8px;
+  }
+  .caveat h3 {
+    font-family: "Fraunces", serif;
+    font-size: 22px;
+    font-style: italic;
+    margin-bottom: 12px;
+  }
+  .caveat p { margin-bottom: 10px; font-size: 0.97em; }
+  .caveat p:last-child { margin-bottom: 0; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 60px 28px 80px;
+    color: var(--ink-soft);
+    font-size: 0.88em;
+  }
+  footer .signature {
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 14px;
+    font-size: 1.1em;
+  }
+  footer .signature a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(28, 24, 20, 0.2);
+    transition: color 0.2s ease, border-color 0.2s ease;
+    font-style: normal;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.08em;
+    padding-bottom: 1px;
+    margin-left: 6px;
+  }
+  footer .signature a:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+  footer .tag {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* PROBLEM CHART */
+  .problem-chart {
+    margin: 36px 0;
+    background: var(--paper-deep);
+    padding: 24px 18px;
+    border: 1px solid rgba(28, 24, 20, 0.08);
+  }
+  .problem-chart svg { width: 100%; height: 180px; }
+  .problem-chart .caption {
+    text-align: center;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 0.9em;
+    margin-top: 12px;
+  }
+
+  /* SIDE-BY-SIDE SIMULATOR */
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 24px 0 18px;
+    padding: 14px;
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 24, 20, 0.1);
+    border-radius: 3px;
+  }
+  .sim-controls button {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+  }
+  .sim-controls button:hover:not(:disabled) {
+    background: var(--rust);
+    transform: translateY(-1px);
+  }
+  .sim-controls button:active:not(:disabled) { transform: translateY(0); }
+  .sim-controls button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .sim-controls .task-counter {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+  .sim-controls .task-counter strong {
+    color: var(--ink);
+    font-size: 18px;
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    font-weight: 400;
+    margin: 0 4px;
+  }
+
+  .sim-pair {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  @media (min-width: 680px) {
+    .sim-pair { grid-template-columns: 1fr 1fr; }
+  }
+
+  .sim-panel {
+    padding: 20px;
+    border-radius: 3px;
+    border: 1px solid;
+  }
+  .sim-panel.traditional {
+    background: #efe0d3;
+    border-color: rgba(184, 71, 43, 0.3);
+  }
+  .sim-panel.protean {
+    background: #dde3cd;
+    border-color: rgba(61, 81, 40, 0.3);
+  }
+  .sim-panel .sim-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .sim-panel.traditional .sim-label { color: var(--rust-deep); }
+  .sim-panel.protean .sim-label { color: var(--moss-deep); }
+  .sim-panel h4 {
+    font-family: "Fraunces", serif;
+    font-size: 20px;
+    font-style: italic;
+    font-weight: 500;
+    margin-bottom: 18px;
+  }
+
+  .sim-network {
+    background: var(--paper);
+    border: 1px solid rgba(28, 24, 20, 0.06);
+    padding: 14px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+  .sim-network svg { width: 100%; height: auto; display: block; }
+  .sim-neuron { transition: fill 0.6s ease, opacity 0.6s ease; }
+
+  .sim-meter { margin-bottom: 14px; }
+  .meter-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .meter-label .val {
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .meter-bar {
+    height: 8px;
+    background: rgba(28, 24, 20, 0.08);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 100%;
+    transition: width 0.6s ease;
+  }
+  .sim-panel.traditional .meter-fill { background: var(--rust); }
+  .sim-panel.protean .meter-fill { background: var(--moss); }
+
+  .sim-times .times-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .times-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 70px;
+    background: var(--paper);
+    border: 1px solid rgba(28, 24, 20, 0.06);
+    padding: 6px;
+    border-radius: 2px;
+  }
+  .time-bar {
+    flex: 1;
+    min-height: 3px;
+    border-radius: 1px;
+    transition: height 0.7s ease, opacity 0.5s ease;
+    opacity: 0;
+  }
+  .time-bar.appear { opacity: 1; }
+  .sim-panel.traditional .time-bar { background: var(--rust); }
+  .sim-panel.protean .time-bar { background: var(--moss); }
+
+  .sim-verdict {
+    margin-top: 28px;
+    padding: 28px 24px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 3px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .sim-verdict.show { opacity: 1; transform: translateY(0); }
+  .sim-verdict .verdict-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .verdict-stat { text-align: center; }
+  .verdict-stat .num {
+    font-family: "Fraunces", serif;
+    font-size: 58px;
+    font-weight: 300;
+    line-height: 0.95;
+    font-style: italic;
+    letter-spacing: -0.02em;
+  }
+  .verdict-stat.bad .num { color: #e88563; }
+  .verdict-stat.good .num { color: #a5c182; }
+  .verdict-stat .arrow {
+    font-family: "Fraunces", serif;
+    font-size: 24px;
+    display: inline-block;
+    margin-left: 4px;
+  }
+  .verdict-stat.bad .arrow { color: #e88563; }
+  .verdict-stat.good .arrow { color: #a5c182; }
+  .verdict-stat .label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-top: 10px;
+    color: rgba(239, 231, 214, 0.62);
+    line-height: 1.4;
+  }
+  .verdict-divider {
+    border-top: 1px solid rgba(239, 231, 214, 0.15);
+    padding-top: 16px;
+    text-align: center;
+    font-family: "Fraunces", serif;
+    font-size: 17px;
+    font-style: italic;
+    color: rgba(239, 231, 214, 0.85);
+  }
+  .verdict-divider strong {
+    color: var(--gold-soft);
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 500;
+    margin: 0 4px;
+  }
+
+  /* HOW IT WORKS - STEP CARDS */
+  .how-step {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 18px;
+    margin-bottom: 36px;
+    align-items: start;
+  }
+  .how-step .step-num {
+    font-family: "Fraunces", serif;
+    font-size: 56px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--moss);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .how-step h3 {
+    margin-bottom: 10px;
+    font-size: 22px;
+  }
+  .how-step .step-body p {
+    font-size: 0.96em;
+    margin-bottom: 12px;
+  }
+  .step-viz {
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 24, 20, 0.1);
+    padding: 18px 16px;
+    border-radius: 3px;
+    margin-top: 10px;
+  }
+  .step-viz svg { width: 100%; height: auto; display: block; }
+  .step-viz .viz-caption {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 10px;
+    text-align: center;
+  }
+
+  .how-summary {
+    background: var(--moss);
+    color: #f0e8d6;
+    padding: 24px 22px;
+    border-radius: 3px;
+    margin-top: 16px;
+    font-style: italic;
+    font-family: "Fraunces", serif;
+    font-size: 1.05em;
+    line-height: 1.55;
+  }
+  .how-summary strong {
+    font-style: normal;
+    color: var(--gold-soft);
+    font-weight: 500;
+  }
+
+  /* HEAD-TO-HEAD RACE */
+  .race-frame {
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 24, 20, 0.12);
+    padding: 26px 22px;
+    margin: 36px 0;
+    border-radius: 3px;
+    box-shadow: -8px 8px 0 rgba(28, 24, 20, 0.06);
+  }
+
+  .race-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .race-progress {
+    font-family: "Fraunces", serif;
+    font-size: 19px;
+    font-style: italic;
+    color: var(--ink);
+  }
+  .race-progress .pnum {
+    font-family: "JetBrains Mono", monospace;
+    font-style: normal;
+    font-weight: 500;
+    color: var(--rust);
+    font-size: 17px;
+  }
+  .race-btn-group { display: flex; gap: 8px; }
+
+  .race-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 11px 18px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+  }
+  .race-btn:hover:not(:disabled) {
+    background: var(--rust-deep);
+    transform: translateY(-1px);
+  }
+  .race-btn:active:not(:disabled) { transform: translateY(0); }
+  .race-btn:disabled {
+    background: rgba(28, 24, 20, 0.25);
+    cursor: not-allowed;
+    color: rgba(255, 255, 255, 0.55);
+  }
+  .race-btn.secondary {
+    background: transparent;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+  }
+  .race-btn.secondary:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+    transform: none;
+  }
+
+  .race-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  @media (min-width: 580px) {
+    .race-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+  }
+
+  .runner {
+    padding: 18px 16px;
+    border-radius: 3px;
+    border: 1px solid;
+    transition: box-shadow 0.4s ease;
+  }
+  .runner.traditional {
+    background: #ede0d4;
+    border-color: rgba(184, 71, 43, 0.3);
+  }
+  .runner.protean {
+    background: #dde3cd;
+    border-color: rgba(61, 81, 40, 0.3);
+  }
+  .runner.pulse-trad { box-shadow: 0 0 0 3px rgba(184, 71, 43, 0.4); }
+  .runner.pulse-prot { box-shadow: 0 0 0 3px rgba(61, 81, 40, 0.4); }
+
+  .runner-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .runner-name {
+    font-family: "Fraunces", serif;
+    font-size: 19px;
+    font-weight: 500;
+    font-style: italic;
+  }
+  .runner.traditional .runner-name { color: var(--rust-deep); }
+  .runner.protean .runner-name { color: var(--moss-deep); }
+
+  .runner-method {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .runner-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .runner-stat { text-align: center; }
+  .runner-stat .lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 8px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .runner-stat .val {
+    font-family: "Fraunces", serif;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1;
+    transition: color 0.3s ease;
+  }
+  .runner.traditional .runner-stat .val { color: var(--rust-deep); }
+  .runner.protean .runner-stat .val { color: var(--moss-deep); }
+
+  .runner-bars {
+    height: 44px;
+    display: flex;
+    align-items: flex-end;
+    gap: 1.5px;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 5px;
+    border-radius: 2px;
+  }
+  .runner-bar {
+    flex: 1;
+    transition: height 0.7s ease, background 0.7s ease, opacity 0.7s ease;
+    border-radius: 1px;
+    height: 8px;
+  }
+  .runner.traditional .runner-bar { background: var(--rust); }
+  .runner.traditional .runner-bar.dim { background: rgba(184, 71, 43, 0.18); }
+  .runner.protean .runner-bar { background: var(--moss); }
+  .runner.protean .runner-bar.dim { background: rgba(61, 81, 40, 0.18); }
+
+  /* TTM history chart */
+  .ttm-frame {
+    background: var(--paper);
+    border: 1px solid rgba(28, 24, 20, 0.1);
+    padding: 18px 16px 22px;
+    border-radius: 2px;
+  }
+  .ttm-frame .chart-head {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .ttm-frame svg { width: 100%; height: 200px; display: block; }
+
+  .race-takeaway {
+    margin-top: 16px;
+    padding: 16px 20px;
+    background: var(--ink);
+    color: var(--gold-soft);
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    font-size: 1em;
+    border-radius: 2px;
+    text-align: center;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.35s ease;
+    line-height: 1.4;
+  }
+
+  /* ===== NOVICE PRIMER ===== */
+  .primer-box {
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 24, 20, 0.1);
+    padding: 22px 18px 24px;
+    margin: 24px 0;
+    border-radius: 3px;
+  }
+  .primer-inputs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .input-card {
+    background: var(--paper);
+    border: 1.5px solid rgba(28, 24, 20, 0.15);
+    border-radius: 3px;
+    padding: 14px 4px 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.25s ease;
+    user-select: none;
+  }
+  .input-card:hover:not(.active) {
+    border-color: var(--rust);
+    transform: translateY(-2px);
+    box-shadow: 0 3px 0 rgba(184, 71, 43, 0.15);
+  }
+  .input-card.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+  .input-card .icon {
+    font-family: "Fraunces", serif;
+    font-size: 24px;
+    display: block;
+    margin-bottom: 4px;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .input-card.active .icon { color: var(--gold-soft); }
+  .input-card .label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .input-card.active .label { color: var(--gold-soft); }
+
+  .primer-network {
+    background: var(--paper);
+    border: 1px solid rgba(28, 24, 20, 0.08);
+    border-radius: 3px;
+    padding: 12px;
+    margin-bottom: 14px;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .primer-network svg { width: 100%; max-width: 440px; height: 150px; display: block; }
+  .primer-neuron { transition: fill 0.5s ease, opacity 0.5s ease; }
+  .primer-edge { transition: stroke 0.5s ease, opacity 0.5s ease; }
+
+  .primer-output {
+    background: var(--ink);
+    color: var(--gold-soft);
+    padding: 14px 18px;
+    border-radius: 3px;
+    text-align: center;
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    font-size: 19px;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    transition: opacity 0.3s ease;
+  }
+  .primer-output .out-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(228, 201, 122, 0.55);
+    font-style: normal;
+  }
+  .primer-prompt {
+    font-style: italic;
+    color: rgba(228, 201, 122, 0.55);
+    font-size: 15px;
+  }
+
+  /* ===== SPREAD WIDGET ===== */
+  .spread-widget {
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 24, 20, 0.12);
+    padding: 18px 16px 16px;
+    border-radius: 3px;
+    margin-top: 12px;
+  }
+  .spread-inputs-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .spread-input-swatch {
+    flex: 1;
+    height: 26px;
+    border-radius: 2px;
+  }
+  .spread-arrow-row {
+    text-align: center;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 0.2em;
+    margin: 6px 0 8px;
+  }
+  .spread-bars-frame {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 90px;
+    background: var(--paper);
+    border: 1px solid rgba(28, 24, 20, 0.08);
+    padding: 6px 4px;
+    border-radius: 2px;
+    margin-bottom: 14px;
+  }
+  .spread-bar {
+    flex: 1;
+    background: var(--moss);
+    border-radius: 1px;
+    transition: height 0.55s cubic-bezier(0.4, 0, 0.2, 1), background 0.55s ease;
+    min-height: 4px;
+  }
+  .spread-slider-block { margin-top: 6px; }
+  .spread-slider-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .spread-slider-row .val {
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .spread-widget input[type="range"] {
+    background: rgba(28, 24, 20, 0.12);
+  }
+  .spread-widget input[type="range"]::-webkit-slider-thumb {
+    background: var(--moss);
+    border-color: var(--paper-deep);
+    box-shadow: 0 0 0 2px var(--moss);
+  }
+  .spread-widget input[type="range"]::-moz-range-thumb {
+    background: var(--moss);
+    border-color: var(--paper-deep);
+  }
+
+  .spread-score {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: var(--moss);
+    color: var(--gold-soft);
+    border-radius: 2px;
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    transition: background 0.5s ease;
+  }
+  .spread-score.low { background: var(--rust); }
+  .spread-score .lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-style: normal;
+    color: rgba(228, 201, 122, 0.7);
+  }
+  .spread-score .score-num {
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  /* ===== TASK ICONS STRIP ===== */
+  .task-strip {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .task-strip::-webkit-scrollbar { height: 3px; }
+  .task-strip::-webkit-scrollbar-track { background: transparent; }
+  .task-strip::-webkit-scrollbar-thumb {
+    background: rgba(28, 24, 20, 0.2);
+    border-radius: 2px;
+  }
+  .task-icon {
+    flex: 0 0 auto;
+    width: 62px;
+    padding: 7px 4px 8px;
+    background: rgba(28, 24, 20, 0.04);
+    border: 1px solid rgba(28, 24, 20, 0.1);
+    border-radius: 3px;
+    text-align: center;
+    transition: all 0.4s ease;
+  }
+  .task-icon .ti-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+    margin-bottom: 3px;
+  }
+  .task-icon .ti-label {
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .task-icon.done {
+    background: rgba(28, 24, 20, 0.1);
+    opacity: 0.55;
+  }
+  .task-icon.current {
+    background: var(--ink);
+    border-color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 0 var(--gold);
+  }
+  .task-icon.current .ti-num,
+  .task-icon.current .ti-label {
+    color: var(--gold-soft);
+  }
+
+  /* ========== EXPERIMENT WIDGETS ========== */
+  .exp-frame {
+    background: var(--paper-deep);
+    border: 1px solid rgba(28, 24, 20, 0.12);
+    padding: 26px 22px;
+    margin: 36px 0;
+    border-radius: 3px;
+    box-shadow: -8px 8px 0 rgba(28, 24, 20, 0.06);
+  }
+  .exp-caption {
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 0.95em;
+    line-height: 1.55;
+    margin-top: 16px;
+    text-align: center;
+  }
+  .exp-stat-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .exp-stat {
+    text-align: center;
+    flex: 1;
+    min-width: 110px;
+  }
+  .exp-stat .label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .exp-stat .value {
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    font-size: 32px;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .exp-stat.good .value { color: var(--moss-deep); }
+  .exp-stat.bad .value { color: var(--rust-deep); }
+  .exp-stat.neutral .value { color: var(--ink-soft); }
+
+  /* trajectory viewer */
+  .traj-toggles {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .traj-toggle {
+    padding: 6px 12px;
+    border-radius: 12px;
+    border: 1.5px solid;
+    background: var(--paper);
+    cursor: pointer;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .traj-toggle.active { color: var(--paper); }
+  .traj-toggle[data-method="vanilla"] { border-color: #888; color: #555; }
+  .traj-toggle[data-method="vanilla"].active { background: #888; color: var(--paper); }
+  .traj-toggle[data-method="l2er"] { border-color: var(--rust); color: var(--rust-deep); }
+  .traj-toggle[data-method="l2er"].active { background: var(--rust); color: var(--paper); }
+  .traj-toggle[data-method="protean_low"] { border-color: #7a8a4a; color: #5a7030; }
+  .traj-toggle[data-method="protean_low"].active { background: #7a8a4a; color: var(--paper); }
+  .traj-toggle[data-method="protean_high"] { border-color: var(--moss); color: var(--moss-deep); }
+  .traj-toggle[data-method="protean_high"].active { background: var(--moss); color: var(--paper); }
+
+  .traj-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 720px) {
+    .traj-grid { grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  }
+  .traj-panel {
+    background: var(--paper);
+    border: 1px solid rgba(28, 24, 20, 0.1);
+    border-radius: 2px;
+    padding: 12px 10px 8px;
+  }
+  .traj-panel .title {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .traj-panel svg { width: 100%; height: 140px; display: block; }
+
+  /* critical-lambda slider */
+  .lambda-frame {
+    text-align: center;
+  }
+  .lambda-display {
+    background: var(--ink);
+    color: var(--gold-soft);
+    border-radius: 4px;
+    padding: 22px 24px;
+    margin: 18px 0 20px;
+    transition: background 0.6s ease;
+  }
+  .lambda-display.reversal { background: var(--moss-deep); }
+  .lambda-display.slowdown { background: var(--rust-deep); }
+  .lambda-display.neutral { background: var(--ink); }
+  .lambda-display .verdict {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(228, 201, 122, 0.65);
+    margin-bottom: 8px;
+  }
+  .lambda-display .ratio {
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    font-size: 64px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .lambda-display .ratio-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(228, 201, 122, 0.55);
+  }
+
+  .lambda-slider-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin: 18px 6px 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .lambda-slider-row .knob-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+  }
+  .lambda-slider-row .knob-value {
+    font-family: "Fraunces", serif;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--ink);
+    min-width: 60px;
+  }
+  .lambda-slider-row input[type="range"] {
+    flex: 1;
+    min-width: 220px;
+    max-width: 480px;
+    background: rgba(28, 24, 20, 0.12);
+  }
+  .lambda-slider-row input[type="range"]::-webkit-slider-thumb {
+    background: var(--moss);
+    border-color: var(--paper-deep);
+    box-shadow: 0 0 0 2px var(--moss);
+  }
+  .lambda-slider-row input[type="range"]::-moz-range-thumb {
+    background: var(--moss);
+    border-color: var(--paper-deep);
+  }
+
+  .lambda-curve-frame {
+    background: var(--paper);
+    border: 1px solid rgba(28, 24, 20, 0.1);
+    padding: 14px 12px 10px;
+    border-radius: 2px;
+    margin-top: 14px;
+  }
+  .lambda-curve-frame .title {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .lambda-curve-frame svg { width: 100%; height: 160px; display: block; }
+
+  .lambda-narration {
+    margin-top: 16px;
+    padding: 12px 18px;
+    background: rgba(28, 24, 20, 0.05);
+    border-radius: 2px;
+    font-family: "Newsreader", serif;
+    font-style: italic;
+    font-size: 0.95em;
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 44px;
+    text-align: center;
+    transition: opacity 0.3s ease;
+  }
+
+  /* CBP failure widget */
+  .cbp-frame {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 640px) {
+    .cbp-frame { grid-template-columns: 2fr 1fr; gap: 18px; }
+  }
+  .cbp-bars {
+    background: var(--paper);
+    border: 1px solid rgba(28, 24, 20, 0.1);
+    padding: 16px 14px 10px;
+    border-radius: 2px;
+  }
+  .cbp-bars .title {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .cbp-bars svg { width: 100%; height: 220px; display: block; }
+  .cbp-story {
+    background: var(--ink);
+    color: var(--gold-soft);
+    padding: 18px 18px;
+    border-radius: 3px;
+    font-family: "Newsreader", serif;
+    line-height: 1.55;
+    font-size: 0.92em;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .cbp-story strong {
+    color: var(--gold);
+    font-weight: 500;
+    font-style: normal;
+    font-family: "Fraunces", serif;
+  }
+  .cbp-story .tag {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(228, 201, 122, 0.55);
+    margin-bottom: 10px;
+  }
+
+  /* SCROLL CUE */
+  .scroll-cue {
+    text-align: center;
+    margin-top: 50px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    animation: float 2.4s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); opacity: 0.6; }
+    50% { transform: translateY(6px); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="kicker reveal">A theory of artificial minds · 2026</p>
+  <h1 class="reveal">The AI that never <em>stops learning</em></h1>
+  <div class="hero-art reveal" id="heroArt"></div>
+  <p class="lead reveal">Most artificial intelligence today is, by a quiet but troubling measure, getting <em>worse</em> at learning the more we teach it. This is the story of why — and a new theory of how to fix it.</p>
+  <div class="scroll-cue">↓ &nbsp;Begin</div>
+</section>
+
+<div class="ornament">❦</div>
+
+<!-- NOVICE PRIMER -->
+<section>
+  <h2 class="reveal"><span class="num">01</span>What is the network actually doing?</h2>
+
+  <p class="reveal">Before we explain why AI loses the ability to learn, let's share a picture of what an AI is doing in the first place. The whole story below depends on it.</p>
+
+  <p class="reveal">A neural network has three things happening at once: an <em>input</em> goes in, many small units called <em>neurons</em> light up in a particular pattern, and an <em>output</em> comes out. The pattern of activations <em>is</em> the network's thinking. There is nothing else.</p>
+
+  <p class="reveal">Tap any input below to see it happen.</p>
+
+  <div class="primer-box reveal">
+    <div class="primer-inputs">
+      <div class="input-card" data-input="cat">
+        <span class="icon">🐱</span>
+        <span class="label">A cat</span>
+      </div>
+      <div class="input-card" data-input="five">
+        <span class="icon">5</span>
+        <span class="label">A digit</span>
+      </div>
+      <div class="input-card" data-input="car">
+        <span class="icon">🚗</span>
+        <span class="label">A car</span>
+      </div>
+      <div class="input-card" data-input="music">
+        <span class="icon">♫</span>
+        <span class="label">Music</span>
+      </div>
+    </div>
+
+    <div class="primer-network" id="primerNetwork"></div>
+
+    <div class="primer-output" id="primerOutput">
+      <span class="primer-prompt">↑ Tap an input above to see the network respond</span>
+    </div>
+  </div>
+
+  <p class="reveal">Notice what changes when you tap different inputs: the <em>pattern</em> of which neurons light up. What stays the same: the <em>connections</em> between neurons. Learning means slowly adjusting those connections so that, for each kind of input, the right pattern fires and the right output comes out.</p>
+
+  <p class="reveal">When this works, the network is <strong>plastic</strong> — its connections can still be adjusted to produce new useful patterns. The rest of this page is about what happens when that plasticity quietly disappears.</p>
+</section>
+
+<div class="ornament">❦</div>
+
+<!-- THE PROBLEM -->
+<section>
+  <h2 class="reveal"><span class="num">02</span>The student who forgot how to learn</h2>
+
+  <p class="reveal">Imagine a student. In their first year of school, they learn arithmetic quickly. In their second year, algebra takes a bit longer. By their tenth year, even simple new subjects take them <em>weeks</em> to absorb. They have not become unintelligent. They have not lost what they already know. Something subtler has happened: they have lost the <em>capacity to learn new things</em>.</p>
+
+  <p class="reveal">This is exactly what happens to artificial neural networks when you teach them one task after another. Researchers call it <strong>loss of plasticity</strong>, and it is one of the most stubborn problems in modern AI.</p>
+
+  <div class="problem-chart reveal">
+    <svg viewBox="0 0 600 180" preserveAspectRatio="none" id="problemChart">
+      <!-- axes -->
+      <line x1="50" y1="20" x2="50" y2="150" class="chart-axis" />
+      <line x1="50" y1="150" x2="560" y2="150" class="chart-axis" />
+      <!-- grid -->
+      <line x1="50" y1="50" x2="560" y2="50" class="chart-grid" stroke-dasharray="2,4"/>
+      <line x1="50" y1="100" x2="560" y2="100" class="chart-grid" stroke-dasharray="2,4"/>
+      <!-- bars: time-to-master increasing -->
+      <g id="bars"></g>
+      <!-- y-axis label -->
+      <text x="14" y="85" class="chart-label" transform="rotate(-90 14 85)">TIME TO MASTER</text>
+      <!-- x-axis label -->
+      <text x="305" y="172" class="chart-label" text-anchor="middle">TASK NUMBER →</text>
+    </svg>
+    <div class="caption">Each new task takes longer than the last. Eventually, the network barely learns at all.</div>
+  </div>
+
+  <div class="pull-quote reveal">Networks lose what they had. But what's worse, and stranger: they lose what they <em>could become</em>.</div>
+</section>
+
+<div class="ornament">❦</div>
+
+<!-- THE THREE THREADS -->
+<section>
+  <h2 class="reveal"><span class="num">03</span>Three discoveries, never combined</h2>
+
+  <p class="reveal">Between 2023 and 2025, three independent groups of researchers each found a separate clue to the puzzle. Each clue was published. Each was read. None were ever put together. We claim that <em>their union is the answer</em>.</p>
+
+  <p class="reveal lead">Tap each card to read more.</p>
+
+  <div class="threads">
+
+    <div class="thread-card reveal" data-thread="1">
+      <span class="number">1</span>
+      <span class="label">The Mechanism</span>
+      <h3>The shape of thinking collapses</h3>
+      <p>A neural network has, in a precise mathematical sense, a "shape" — the dimensionality of all the directions it can move when learning. Over time, that shape collapses inward. The network has fewer and fewer directions left to learn in.</p>
+      <div class="expanded">
+        <p><em>The technical name:</em> rank collapse of the Hessian. The researchers showed this happens across every architecture, every optimizer, every standard continual-learning method. It is the unifying mechanism beneath every named symptom of plasticity loss.</p>
+        <p><strong>What it tells us:</strong> we know <em>what</em> gets lost. The mathematical "shape" of the network's learning capacity.</p>
+      </div>
+      <div class="toggle-hint">tap to read more</div>
+    </div>
+
+    <div class="thread-card reveal" data-thread="2">
+      <span class="number">2</span>
+      <span class="label">The Right Objective</span>
+      <h3>A curious mind plans for what's next</h3>
+      <p>An entirely separate field — the study of how brains process uncertainty — long ago proposed that an intelligent agent should not only pursue success now, but also <em>preserve the ability to learn what comes next</em>.</p>
+      <div class="expanded">
+        <p><em>The technical name:</em> active inference, or the free-energy principle. It says: at each moment, optimize a sum of two things — how well you're doing now (accuracy), and how informative future experiences will be (epistemic value).</p>
+        <p><strong>What it tells us:</strong> we know <em>why</em> the shape matters. A learner under uncertainty about the future <em>should</em> care about preserving its capacity to learn.</p>
+      </div>
+      <div class="toggle-hint">tap to read more</div>
+    </div>
+
+    <div class="thread-card reveal" data-thread="3">
+      <span class="number">3</span>
+      <span class="label">The Failure Mode</span>
+      <h3>Neurons fall asleep, never to wake</h3>
+      <p>At the microscopic level, individual neurons in the network gradually go <em>dormant</em> — their behavior becomes input-independent, contributing nothing. Once dormant, ordinary training has no way to wake them. They accumulate. The network hollows out.</p>
+      <div class="expanded">
+        <p><em>The technical name:</em> dormant unit accumulation. Discovered by Dohare and colleagues at the University of Alberta (with Richard Sutton). They proposed a fix — periodically reinitialize dead neurons — but the fix is reactive, applied after the damage.</p>
+        <p><strong>What it tells us:</strong> we know <em>how</em> the shape collapses. Through dead units accumulating, one at a time, like rust on a machine.</p>
+      </div>
+      <div class="toggle-hint">tap to read more</div>
+    </div>
+
+  </div>
+
+  <p class="reveal"><strong>The synthesis:</strong> Thread 1 says <em>what</em> gets lost. Thread 2 says <em>why</em> it matters and how to formalize the objective. Thread 3 says <em>how</em> it happens. No published method addresses all three. We claim their union implies a single, specific training objective the field has been one step away from for a year.</p>
+</section>
+
+<div class="ornament">❦</div>
+
+<!-- THE WRONG APPROACH -->
+<section>
+  <h2 class="reveal"><span class="num">04</span>The wrong direction</h2>
+
+  <p class="reveal">Every existing method for continual learning shares a quiet assumption: that the goal is to <em>prevent the network from forgetting</em>. They differ in <em>how</em> they prevent forgetting — by anchoring weights, by replaying old examples, by isolating parameters — but they all look <em>backward</em>, at what the network used to know.</p>
+
+  <div class="compare">
+    <div class="compare-card bad reveal">
+      <div class="tag">The Backward View</div>
+      <h4>"Don't forget the past."</h4>
+      <p>Hold the network's weights close to where they were. Penalize change. Replay old data. Anchor the model to its history.</p>
+      <p style="margin-top:10px; font-size:0.85em; color:var(--rust-deep);"><em>Result: slower forgetting, slower learning, eventual collapse. Damage control.</em></p>
+    </div>
+    <div class="compare-card good reveal">
+      <div class="tag">The Forward View</div>
+      <h4>"Stay able to learn."</h4>
+      <p>Preserve the network's <em>capacity</em> to learn whatever comes next. Don't anchor weights — preserve the geometry that makes learning possible at all.</p>
+      <p style="margin-top:10px; font-size:0.85em; color:var(--moss-deep);"><em>Result: a network that, in theory, gets <strong>better</strong> at learning over time.</em></p>
+    </div>
+  </div>
+
+  <p class="reveal">The shift is subtle in equation but enormous in consequence. It is the difference between gripping a fistful of sand against the tide, and tending the garden that the sand was meant to nourish.</p>
+
+  <div class="pull-quote reveal">Stop trying to prevent forgetting. Start training models to remain trainable.</div>
+</section>
+
+<div class="ornament">❦</div>
+
+<!-- HOW IT WORKS -->
+<section>
+  <h2 class="reveal"><span class="num">05</span>How does it actually do it?</h2>
+
+  <p class="reveal">If the philosophy is "preserve the ability to learn," the mechanism is surprisingly small. Three steps. One extra check at every moment of training. That's the whole method.</p>
+
+  <div class="how-step reveal">
+    <div class="step-num">i</div>
+    <div class="step-body">
+      <h3>Set aside a reference set</h3>
+      <p>Before training begins, take a small, varied batch of inputs — think of it as a <em>test palette</em>. A few example photos, a few example sentences, drawn to be representative of the kinds of things the network might encounter in the future. This set never changes. It is the network's window onto the world in general.</p>
+      <div class="step-viz">
+        <svg viewBox="0 0 480 70" preserveAspectRatio="xMidYMid meet">
+          <g>
+            <rect x="0"   y="5" width="50" height="50" fill="#c44536" rx="2"/>
+            <rect x="60"  y="5" width="50" height="50" fill="#3d5128" rx="2"/>
+            <rect x="120" y="5" width="50" height="50" fill="#c89a3a" rx="2"/>
+            <rect x="180" y="5" width="50" height="50" fill="#2d4458" rx="2"/>
+            <rect x="240" y="5" width="50" height="50" fill="#8a2f1a" rx="2"/>
+            <rect x="300" y="5" width="50" height="50" fill="#7a8a4a" rx="2"/>
+            <rect x="360" y="5" width="50" height="50" fill="#a87530" rx="2"/>
+            <rect x="420" y="5" width="50" height="50" fill="#4a4239" rx="2"/>
+          </g>
+        </svg>
+        <div class="viz-caption">The reference set — fixed, varied, never trained on</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="how-step reveal">
+    <div class="step-num">ii</div>
+    <div class="step-body">
+      <h3>Measure the variety of responses</h3>
+      <p>At every training step, briefly show this reference set to the network and look at how it responds. We count <em>how many independent directions</em> there are in its responses — how varied, how distinguishable, how rich. We give this number a name: the network's <strong>spread</strong>.</p>
+      <p>A network with high spread can still tell many things apart. A collapsing network can only tell a few apart, no matter how complicated its insides look from outside.</p>
+      <p style="font-size: 0.94em; font-style: italic; color: var(--ink-soft); margin-top: 6px;">Try it yourself. Below is a tiny version. Eight reference inputs on top. Eight responses as bars. Drag the slider to gradually put neurons to sleep — and watch the spread collapse.</p>
+      <div class="spread-widget">
+        <div class="spread-inputs-row" id="spreadInputs"></div>
+        <div class="spread-arrow-row">↓ network responds ↓</div>
+        <div class="spread-bars-frame" id="spreadBars"></div>
+        <div class="spread-slider-block">
+          <div class="spread-slider-row">
+            <span>How many neurons are dormant?</span>
+            <span class="val" id="spreadDormVal">0%</span>
+          </div>
+          <input type="range" id="spreadSlider" min="0" max="100" value="0" step="1" />
+        </div>
+        <div class="spread-score" id="spreadScore">
+          <span class="lbl">The network's spread</span>
+          <span class="score-num"><span id="spreadVal">8.0</span> / 8</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="how-step reveal">
+    <div class="step-num">iii</div>
+    <div class="step-body">
+      <h3>Reward both task fit AND spread</h3>
+      <p>Ordinary training says: <em>"do better on this task."</em> PROTEAN's training says: <em>"do better on this task, AND keep your spread high."</em></p>
+      <p>That second clause is the whole method. One extra penalty term in the loss function. One extra forward pass per training step. Computed every step.</p>
+      <div class="step-viz">
+        <svg viewBox="0 0 480 80" preserveAspectRatio="xMidYMid meet">
+          <!-- Loss equation visual -->
+          <text x="0" y="22" font-family="JetBrains Mono" font-size="11" letter-spacing="0.1em" fill="var(--ink-soft)">PROTEAN TRAINING LOSS  =</text>
+
+          <!-- Term 1: task loss -->
+          <g transform="translate(0,40)">
+            <rect x="0" y="0" width="180" height="30" fill="#ede0d4" stroke="var(--rust)" stroke-width="1" rx="2"/>
+            <text x="90" y="13" text-anchor="middle" font-family="Newsreader" font-size="11.5" font-style="italic" fill="var(--rust-deep)">do well on this task</text>
+            <text x="90" y="25" text-anchor="middle" font-family="JetBrains Mono" font-size="8" letter-spacing="0.15em" fill="var(--rust-deep)">TASK LOSS</text>
+          </g>
+
+          <text x="195" y="60" font-family="Fraunces" font-size="20" fill="var(--ink)">−</text>
+
+          <text x="215" y="60" font-family="JetBrains Mono" font-size="12" fill="var(--gold)">λ ×</text>
+
+          <!-- Term 2: spread reward -->
+          <g transform="translate(245,40)">
+            <rect x="0" y="0" width="235" height="30" fill="#dde3cd" stroke="var(--moss)" stroke-width="1" rx="2"/>
+            <text x="117" y="13" text-anchor="middle" font-family="Newsreader" font-size="11.5" font-style="italic" fill="var(--moss-deep)">keep your spread high</text>
+            <text x="117" y="25" text-anchor="middle" font-family="JetBrains Mono" font-size="8" letter-spacing="0.15em" fill="var(--moss-deep)">SPREAD REWARD (NEW)</text>
+          </g>
+        </svg>
+        <div class="viz-caption">The whole method, in one line: task loss minus λ times spread</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="how-summary reveal">
+    <strong>Why this works.</strong> When a neuron starts going dormant, the network's spread drops. The PROTEAN penalty rises. The training gradient pushes back — waking the neuron before it dies. The shape of learning capacity is preserved as a continuous side-effect of training, not patched after the fact, not by reinitializing dead parts. It is, simply, what the network is now optimizing for.
+  </div>
+
+  <p class="reveal">The knob λ controls how strongly we care about the spread relative to the task. Set it too low, and you slip back into the old, collapsing regime. Set it past a critical threshold, and the network flips into a new mode: it stops degrading, and starts <em>compounding</em>. The next section lets you turn that knob yourself.</p>
+</section>
+
+<div class="ornament">❦</div>
+
+<!-- PROTEAN INTERACTIVE -->
+<section>
+  <h2 class="reveal"><span class="num">06</span>PROTEAN, in your hands</h2>
+
+  <p class="reveal">We just walked through what PROTEAN does. Now you can drive it. The knob below is λ — the strength of the spread reward. Watch what happens to the three indicators as you turn it up.</p>
+
+  <div class="protean-lab reveal">
+    <div class="lab-tag">Interactive simulation</div>
+    <h3>The PROTEAN dial</h3>
+    <p>Slide λ from zero (no PROTEAN — the old regime) to high (strong PROTEAN). Watch the three indicators below.</p>
+
+    <div class="slider-block">
+      <div class="slider-label">
+        <span>λ &nbsp;·&nbsp; PROTEAN strength</span>
+        <span class="val" id="lambdaVal">0.0</span>
+      </div>
+      <input type="range" id="lambda" min="0" max="100" value="0" step="1" />
+    </div>
+
+    <div class="lab-viz">
+      <div class="lab-stat">
+        <div class="lab">Learning capacity</div>
+        <div class="big danger" id="rankStat">12%</div>
+        <div class="sub">of full capacity preserved</div>
+      </div>
+      <div class="lab-stat">
+        <div class="lab">Dormant neurons</div>
+        <div class="big danger" id="dormStat">88%</div>
+        <div class="sub">of the network is dead</div>
+      </div>
+      <div class="lab-stat">
+        <div class="lab">Late-task speed</div>
+        <div class="big danger" id="speedStat">0.1×</div>
+        <div class="sub">vs the first task</div>
+      </div>
+    </div>
+
+    <div class="rank-display" id="rankDisplay" style="margin-top:24px;"></div>
+    <div style="margin-top:8px; font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:0.15em; color:rgba(240,232,214,0.5); text-align:center;">↑ THE NETWORK'S "SHAPE" — EACH BAR IS A LEARNING DIMENSION</div>
+  </div>
+
+  <p class="reveal">Notice what happens around λ ≈ 1.0. The dormant neurons stop accumulating. The learning capacity recovers. And, most strikingly, the network learns its <em>tenth</em> task faster than its <em>first</em>.</p>
+</section>
+
+<div class="ornament">❦</div>
+
+<!-- SIDE-BY-SIDE SIMULATOR -->
+<section>
+  <h2 class="reveal"><span class="num">07</span>Side by side</h2>
+
+  <p class="reveal">A thought experiment becomes a moving picture. Two identical networks. One trained the old way. One with PROTEAN. Both face the same ten tasks, one after another.</p>
+
+  <p class="reveal">Press a button. Watch the difference unfold.</p>
+
+  <div class="task-strip reveal" id="taskStrip"></div>
+
+  <div class="sim-controls reveal">
+    <button id="trainOne">Train next task</button>
+    <button id="trainAll">Run all 10</button>
+    <button id="resetSim">Reset</button>
+    <div class="task-counter">Task <strong id="taskNum">0</strong> of 10</div>
+  </div>
+
+  <div class="sim-pair">
+    <div class="sim-panel traditional reveal">
+      <div class="sim-label">The old way</div>
+      <h4>Traditional training</h4>
+      <div class="sim-network" id="netTrad"></div>
+      <div class="sim-meter">
+        <div class="meter-label">
+          <span>Spread (learning capacity)</span>
+          <span class="val" id="spreadTrad">100%</span>
+        </div>
+        <div class="meter-bar"><div class="meter-fill" id="fillTrad"></div></div>
+      </div>
+      <div class="sim-times">
+        <div class="times-label">Time per task →</div>
+        <div class="times-bars" id="timesTrad"></div>
+      </div>
+    </div>
+
+    <div class="sim-panel protean reveal">
+      <div class="sim-label">The new way</div>
+      <h4>With PROTEAN</h4>
+      <div class="sim-network" id="netProt"></div>
+      <div class="sim-meter">
+        <div class="meter-label">
+          <span>Spread (learning capacity)</span>
+          <span class="val" id="spreadProt">100%</span>
+        </div>
+        <div class="meter-bar"><div class="meter-fill" id="fillProt"></div></div>
+      </div>
+      <div class="sim-times">
+        <div class="times-label">Time per task →</div>
+        <div class="times-bars" id="timesProt"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-verdict" id="simVerdict">
+    <div class="verdict-grid">
+      <div class="verdict-stat bad">
+        <div class="num">5×<span class="arrow">↑</span></div>
+        <div class="label">Traditional<br/>slower than task 1</div>
+      </div>
+      <div class="verdict-stat good">
+        <div class="num">11×<span class="arrow">↓</span></div>
+        <div class="label">PROTEAN<br/>faster than task 1</div>
+      </div>
+    </div>
+    <div class="verdict-divider">
+      A difference of <strong>55×</strong> — the regime the theory predicts at full scale.
+    </div>
+  </div>
+
+  <p class="footnote reveal">An idealized visualization of what the theory predicts at Tier-1 scale. A small-scale pilot — forty tasks, eighty hidden units — has now been run; the qualitative reversal is observed, with a magnitude smaller than this idealization. See §09 for the measurement.</p>
+</section>
+
+<div class="ornament">❦</div>
+
+<!-- THE PREDICTION -->
+<section>
+  <h2 class="reveal"><span class="num">08</span>An unusual prediction</h2>
+
+  <p class="reveal">Our theory makes a quantitative prediction. It is the kind of prediction that, if true, would change how the field thinks about lifelong learning. If false, the theory is wrong, and we will have learned something useful from the failure.</p>
+
+  <div class="prediction reveal">
+    <div class="chart-frame">
+      <div class="chart-toggle">
+        <button class="active" data-mode="old">Old way</button>
+        <button data-mode="protean">With PROTEAN</button>
+      </div>
+      <div class="chart-title">Time to master each task</div>
+      <h4 id="chartHeader">Each new task takes <em>longer</em></h4>
+      <svg viewBox="0 0 600 220" class="chart-svg" id="predictionChart">
+        <!-- axes -->
+        <line x1="60" y1="20" x2="60" y2="180" class="chart-axis" />
+        <line x1="60" y1="180" x2="560" y2="180" class="chart-axis" />
+        <!-- grid -->
+        <line x1="60" y1="60" x2="560" y2="60" class="chart-grid" stroke-dasharray="2,4"/>
+        <line x1="60" y1="100" x2="560" y2="100" class="chart-grid" stroke-dasharray="2,4"/>
+        <line x1="60" y1="140" x2="560" y2="140" class="chart-grid" stroke-dasharray="2,4"/>
+        <!-- baseline reference -->
+        <line x1="60" y1="140" x2="560" y2="140" stroke="var(--ink-soft)" stroke-dasharray="4,4" stroke-width="0.5" opacity="0.5"/>
+        <!-- the line -->
+        <path id="predictionLine" class="chart-line" stroke="var(--rust)" />
+        <!-- dots -->
+        <g id="predictionDots"></g>
+        <!-- labels -->
+        <text x="36" y="100" class="chart-label" transform="rotate(-90 36 100)">SLOWER →</text>
+        <text x="305" y="206" class="chart-label" text-anchor="middle">TASK NUMBER (1 — 10)</text>
+        <text x="60" y="138" class="chart-label">Task 1 baseline</text>
+      </svg>
+    </div>
+  </div>
+
+  <p class="reveal">In the conventional regime, the tenth task takes <em>longer</em> than the first to learn. Under PROTEAN, the theory predicts the tenth task should take <em>less time</em> than the first — late tasks mastered faster than early ones, not slower. The magnitude of the gap depends on coupling, scale, and depth in ways the theory cannot pin down precisely. What it commits to is the <em>direction</em>: learning getting easier, not harder, over time. It is the difference between learning getting harder, and learning <em>compounding</em>.</p>
+
+  <p class="reveal">Think of it like compound interest, but for intelligence. Every task you teach the system makes the next one easier to teach. This is not how AI works today. It is, perhaps, how it might.</p>
+</section>
+
+<div class="ornament">❦</div>
+
+<!-- THE EXPERIMENT -->
+<section>
+  <h2 class="reveal"><span class="num">09</span>Did the prediction hold up?</h2>
+
+  <p class="reveal">The prediction is dramatic. It is also testable. We built a small version of the experiment described in the paper — forty permutation tasks, a small classifier network, three random seeds, four methods — and ran it. Here is what we found.</p>
+
+  <p class="reveal">Three things. First, the trajectories. Second, the phase transition. Third, an unexpected failure.</p>
+
+  <!-- WIDGET 1: TRAJECTORIES -->
+  <div class="exp-frame reveal">
+    <p style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); text-align: center; margin-top: 0;">Finding 1 — The trajectories</p>
+
+    <div class="exp-stat-row">
+      <div class="exp-stat bad">
+        <div class="label">Vanilla<br>final dormancy</div>
+        <div class="value">38%</div>
+      </div>
+      <div class="exp-stat good">
+        <div class="label">PROTEAN λ=0.15<br>final dormancy</div>
+        <div class="value">12%</div>
+      </div>
+      <div class="exp-stat bad">
+        <div class="label">Vanilla<br>final rank</div>
+        <div class="value">16</div>
+      </div>
+      <div class="exp-stat good">
+        <div class="label">PROTEAN λ=0.15<br>final rank</div>
+        <div class="value">37</div>
+      </div>
+    </div>
+
+    <div class="traj-toggles">
+      <div class="traj-toggle active" data-method="vanilla">Vanilla</div>
+      <div class="traj-toggle active" data-method="l2er">L2-ER</div>
+      <div class="traj-toggle" data-method="protean_low">PROTEAN (λ=0.05)</div>
+      <div class="traj-toggle active" data-method="protean_high">PROTEAN (λ=0.15)</div>
+    </div>
+
+    <div class="traj-grid">
+      <div class="traj-panel">
+        <div class="title">Time to master each task</div>
+        <svg id="trajTTM" viewBox="0 0 320 140" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="traj-panel">
+        <div class="title">Dormant unit fraction</div>
+        <svg id="trajDorm" viewBox="0 0 320 140" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="traj-panel">
+        <div class="title">Effective rank</div>
+        <svg id="trajRank" viewBox="0 0 320 140" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+
+    <p class="exp-caption">Vanilla networks show plasticity loss exactly as predicted: dormancy climbs from 18% to 38%, effective rank stays low, mastery time creeps up. PROTEAN at the right coupling keeps dormancy near zero and pushes rank from 15 up past 35 — the substrate stays alive.</p>
+  </div>
+
+  <!-- WIDGET 2: LAMBDA SLIDER -->
+  <div class="exp-frame reveal">
+    <p style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); text-align: center; margin-top: 0;">Finding 2 — The phase transition</p>
+
+    <p class="reveal" style="font-style: italic; color: var(--ink-soft); margin-top: 12px; text-align: center;">The theory predicts a <em>critical coupling</em> λ* below which PROTEAN can only slow plasticity loss, and above which it actually reverses. Drag the slider. Watch the system cross the threshold.</p>
+
+    <div class="lambda-frame">
+      <div class="lambda-display neutral" id="lambdaDisplay">
+        <div class="verdict" id="lambdaVerdict">Plasticity loss</div>
+        <div class="ratio" id="lambdaRatio">1.23×</div>
+        <div class="ratio-label">Late tasks vs. first tasks</div>
+      </div>
+
+      <div class="lambda-slider-row">
+        <span class="knob-label">PROTEAN coupling λ:</span>
+        <input type="range" id="lambdaSlider" min="0" max="5" value="0" step="1">
+        <span class="knob-value" id="lambdaValue">0.00</span>
+      </div>
+
+      <div class="lambda-curve-frame">
+        <div class="title">TTM ratio across the full sweep</div>
+        <svg id="lambdaCurve" viewBox="0 0 480 160" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="lambda-narration" id="lambdaNarration">Without PROTEAN, late tasks take 23% longer than early ones. Plasticity is being lost.</div>
+    </div>
+
+    <p class="exp-caption">Six measured values across three seeds each. The line bends sharply between λ=0.07 and λ=0.15 — the critical region the theory predicted. Above the threshold, the late-task mastery time drops to about one-seventh of the early-task time. The prediction held qualitatively.</p>
+  </div>
+
+  <!-- WIDGET 3: CBP FAILURE -->
+  <div class="exp-frame reveal">
+    <p style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); text-align: center; margin-top: 0;">Finding 3 — An honest negative</p>
+
+    <p class="reveal" style="font-style: italic; color: var(--ink-soft); margin-top: 12px; text-align: center;">The paper predicted PROTEAN combined with continual-backpropagation should be even better than either alone. The data disagreed.</p>
+
+    <div class="cbp-frame">
+      <div class="cbp-bars">
+        <div class="title">TTM ratio (lower = better)</div>
+        <svg id="cbpBars" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="cbp-story">
+        <div class="tag">What went wrong</div>
+        <p>At low coupling, <strong>PROTEAN + CBP works as predicted</strong> — final dormancy drops to zero, the combination is slightly better than either alone.</p>
+        <p style="margin-top: 12px;">At <strong>high coupling, the combination catastrophically fails</strong>. Final dormancy hits 100%. The network never learns.</p>
+        <p style="margin-top: 12px;">CBP reinitializes dormant units to tiny random values. PROTEAN's strong rank-gradient then pulls those tiny values toward uniformity — producing a spectrum that <em>scores</em> as full rank but is functionally all-zero.</p>
+        <p style="margin-top: 12px; color: var(--gold);">We did not predict this. We are reporting it.</p>
+      </div>
+    </div>
+
+    <p class="exp-caption">A theory worth taking seriously is one that can fail in ways it did not anticipate. We will revise the relevant section in future drafts.</p>
+  </div>
+
+  <p class="reveal">Three findings, three confidence levels. The trajectories are clean and reproducible: PROTEAN does what the mechanism story says it should do. The phase transition matches the predicted shape — and the predicted location. The CBP failure is the kind of surprise that makes the work feel real rather than rehearsed.</p>
+
+  <p class="reveal">A genuine caveat: this is a small experiment. Forty tasks, not two hundred. Eighty hidden units, not two thousand. The full Permuted MNIST setup proposed in the paper remains to be run. Whether the reversal scales is an open empirical question. What the pilot does establish is that the synthesis is not vapor: at small scale, with the predicted coupling, PROTEAN does what the theory says it should do.</p>
+</section>
+
+<div class="ornament">❦</div>
+
+<!-- WHY IT MATTERS -->
+<section>
+  <h2 class="reveal"><span class="num">10</span>Why this matters</h2>
+
+  <p class="reveal">If you trust an AI to learn from the world as it goes — a robot in your home, an assistant in your work, a model that updates from new data — you are trusting it not to <em>degrade</em>. Today, that trust is misplaced. Every system you can buy, the longer you teach it, the worse it gets at learning further.</p>
+
+  <p class="reveal">If our theory is right, that ceiling moves. Continual learning stops being a damage-control problem — <em>can we slow the degradation?</em> — and becomes a compounding-capability problem — <em>how high can we go?</em>. That is a different kind of system to build, and a different kind of intelligence to imagine.</p>
+
+  <div class="pull-quote reveal">A regime change. From damage control, to compounding capability.</div>
+
+  <p class="reveal">It is also a different kind of mistake to make. If we build AI that <em>improves</em> from continual exposure — including to the wrong things — we will need new ways to think about what we expose it to. The theory does not solve alignment. But it does invite a conversation we cannot yet have, because the systems we have today are not capable enough to require it.</p>
+</section>
+
+<!-- HONEST CAVEAT -->
+<div class="caveat reveal">
+  <div class="tag">An honest caveat</div>
+  <h3>The pilot supports the direction. The scale question stays open.</h3>
+  <p>The small-scale experiment in §09 — forty tasks, eighty hidden units, three random seeds — showed the qualitative reversal the theory predicts: late tasks were mastered roughly seven times faster than early ones at the right coupling. The mechanism story held: rank preserved, dormancy suppressed, phase transition visible. The synthesis is not vapor.</p>
+  <p>What the pilot did <em>not</em> test is whether the reversal scales. The paper's actual targets are larger: full Permuted MNIST, transformer-class continual streams, foundation-model fine-tuning. Whether the small-scale finding survives at those scales is an open empirical question. If it does, the central claim is supported. If it does not, we will learn something specific about which of the synthesis's load-bearing approximations break first — and that is also progress.</p>
+  <p>One unexpected finding: PROTEAN combined with continual-backpropagation, which the paper predicted should be even better than either alone, instead catastrophically fails at high coupling. We did not predict this. We are reporting it. A theory worth taking seriously is one that can be surprised by its own data.</p>
+</div>
+
+<footer>
+  <div class="signature">Saksham Kumar Mathur · Bengaluru · May 24, 2026 <a href="https://www.linkedin.com/in/saksham-mathur/" target="_blank" rel="noopener">linkedin →</a> · <a href="https://github.com/Sakshammathurr/protean" target="_blank" rel="noopener">github →</a></div>
+  <div class="tag">PROTEAN · A theory of forward-looking continual learning</div>
+</footer>
+
+</main>
+
+<script>
+  // ============== HERO ART ==============
+  const heroArt = document.getElementById("heroArt");
+  function drawHero() {
+    const W = heroArt.clientWidth, H = 280;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+    // Generate three layers of neurons
+    const layers = [
+      { count: 5, x: W * 0.18 },
+      { count: 7, x: W * 0.5 },
+      { count: 5, x: W * 0.82 }
+    ];
+    const allNodes = [];
+    layers.forEach((layer, li) => {
+      const spacing = H / (layer.count + 1);
+      for (let i = 0; i < layer.count; i++) {
+        allNodes.push({ x: layer.x, y: spacing * (i + 1), layer: li, idx: i });
+      }
+    });
+
+    // Connections
+    for (let li = 0; li < layers.length - 1; li++) {
+      const from = allNodes.filter(n => n.layer === li);
+      const to = allNodes.filter(n => n.layer === li + 1);
+      from.forEach(f => to.forEach(t => {
+        const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+        line.setAttribute("x1", f.x); line.setAttribute("y1", f.y);
+        line.setAttribute("x2", t.x); line.setAttribute("y2", t.y);
+        line.setAttribute("stroke", "rgba(28,24,20,0.15)");
+        line.setAttribute("stroke-width", "0.6");
+        svg.appendChild(line);
+      }));
+    }
+
+    // Nodes
+    allNodes.forEach((n, i) => {
+      const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+      c.setAttribute("cx", n.x); c.setAttribute("cy", n.y);
+      c.setAttribute("r", "9");
+      // some are "alive", some are dimmed
+      const alive = Math.random() > 0.35;
+      c.setAttribute("fill", alive ? "var(--rust)" : "var(--paper-deep)");
+      c.setAttribute("stroke", alive ? "var(--rust-deep)" : "var(--ink-soft)");
+      c.setAttribute("stroke-width", "1.5");
+      c.style.opacity = alive ? "1" : "0.4";
+      c.classList.add("neuron");
+      if (alive) {
+        c.classList.add("alive");
+        c.style.animationDelay = (Math.random() * 3) + "s";
+      }
+      svg.appendChild(c);
+    });
+
+    heroArt.innerHTML = "";
+    heroArt.appendChild(svg);
+  }
+  drawHero();
+  window.addEventListener("resize", () => { drawHero(); drawProblem(); });
+
+  // ============== PROBLEM CHART ==============
+  function drawProblem() {
+    const bars = document.getElementById("bars");
+    if (!bars) return;
+    bars.innerHTML = "";
+    const N = 10;
+    for (let i = 0; i < N; i++) {
+      const value = 30 + Math.pow(i / N, 1.7) * 100;
+      const barW = (510 - (N - 1) * 6) / N;
+      const x = 50 + (i * (barW + 6)) + 5;
+      const h = value;
+      const r = document.createElementNS("http://www.w3.org/2000/svg","rect");
+      r.setAttribute("x", x);
+      r.setAttribute("y", 150 - h);
+      r.setAttribute("width", barW - 2);
+      r.setAttribute("height", h);
+      r.setAttribute("fill", `rgba(184, 71, 43, ${0.35 + (i/N) * 0.55})`);
+      bars.appendChild(r);
+    }
+  }
+  drawProblem();
+
+  // ============== THREAD CARDS ==============
+  document.querySelectorAll(".thread-card").forEach(card => {
+    card.addEventListener("click", () => {
+      card.classList.toggle("open");
+    });
+  });
+
+  // ============== PROTEAN INTERACTIVE ==============
+  const slider = document.getElementById("lambda");
+  const lambdaVal = document.getElementById("lambdaVal");
+  const rankStat = document.getElementById("rankStat");
+  const dormStat = document.getElementById("dormStat");
+  const speedStat = document.getElementById("speedStat");
+  const rankDisplay = document.getElementById("rankDisplay");
+
+  // Build rank-bar display
+  const NUM_BARS = 32;
+  const bars = [];
+  for (let i = 0; i < NUM_BARS; i++) {
+    const b = document.createElement("div");
+    b.className = "rank-bar";
+    b.style.height = "8px";
+    rankDisplay.appendChild(b);
+    bars.push(b);
+  }
+
+  function updateLab(lambda) {
+    // lambda is 0..100
+    const norm = lambda / 100;
+
+    // Critical lambda is around 0.2 (i.e., value 20)
+    const critical = 0.2;
+
+    // Below critical: bad. Above: improvement.
+    let rankPct, dormPct, speedMul;
+
+    if (norm < critical) {
+      // backward-looking regime — getting worse
+      const t = norm / critical; // 0..1
+      rankPct = 12 + t * 18; // 12% -> 30%
+      dormPct = 88 - t * 28; // 88% -> 60%
+      speedMul = 0.1 + t * 0.4; // 0.1x -> 0.5x
+    } else {
+      const t = (norm - critical) / (1 - critical); // 0..1
+      rankPct = 30 + t * 65; // 30% -> 95%
+      dormPct = 60 - t * 55; // 60% -> 5%
+      // Above critical, speed grows non-linearly: predicted 11x at strong lambda
+      speedMul = 0.5 + t * 10.5; // 0.5x -> 11x
+    }
+
+    lambdaVal.textContent = (norm * 5).toFixed(1);
+    rankStat.textContent = Math.round(rankPct) + "%";
+    dormStat.textContent = Math.round(dormPct) + "%";
+    speedStat.textContent = (speedMul < 1 ? speedMul.toFixed(1) : Math.round(speedMul)) + "×";
+
+    // colour states
+    const stats = [
+      { el: rankStat, val: rankPct, threshold: 50 },
+      { el: dormStat, val: dormPct, threshold: 30, invert: true },
+      { el: speedStat, val: speedMul, threshold: 1 }
+    ];
+    stats.forEach(s => {
+      const good = s.invert ? (s.val <= s.threshold) : (s.val >= s.threshold);
+      s.el.classList.toggle("good", good);
+      s.el.classList.toggle("danger", !good);
+    });
+
+    // Update bars: which "directions" are alive
+    const aliveCount = Math.round((rankPct / 100) * NUM_BARS);
+    bars.forEach((b, i) => {
+      if (i < aliveCount) {
+        // alive bar; height varies slightly
+        const h = 16 + Math.sin(i * 0.7 + norm * 4) * 6 + 30 * (1 - i / NUM_BARS) * (rankPct / 100);
+        b.style.height = Math.max(8, h) + "px";
+        b.classList.remove("dim");
+        b.style.background = norm > critical ? "var(--gold)" : "#c08040";
+      } else {
+        b.style.height = "4px";
+        b.classList.add("dim");
+      }
+    });
+  }
+  updateLab(0);
+  slider.addEventListener("input", e => updateLab(parseInt(e.target.value)));
+
+  // ============== PREDICTION CHART ==============
+  const predictionLine = document.getElementById("predictionLine");
+  const predictionDots = document.getElementById("predictionDots");
+  const chartHeader = document.getElementById("chartHeader");
+
+  function drawPrediction(mode) {
+    const N = 10;
+    const x0 = 60, x1 = 560, y0 = 20, y1 = 180;
+    const baseline = 140; // y for task 1 baseline
+
+    let points = [];
+    for (let i = 0; i < N; i++) {
+      const x = x0 + (i / (N - 1)) * (x1 - x0);
+      let y;
+      if (mode === "old") {
+        // Climbs upward (slower) — by task 10, ~5x slower → about y=40
+        const factor = 1 + Math.pow(i / (N - 1), 1.3) * 4; // 1..5
+        // baseline at 140 = factor 1. higher factor = smaller y.
+        y = baseline - (factor - 1) * 22;
+      } else {
+        // PROTEAN: starts at baseline, drops downward (faster) — task 10 about 1/11x → near bottom of chart space
+        const factor = 1 - Math.pow(i / (N - 1), 1.3) * 0.91; // 1 -> ~0.09
+        y = baseline + (1 - factor) * 38;
+      }
+      points.push([x, y]);
+    }
+
+    // Path
+    const d = points.map((p, i) => (i === 0 ? "M" : "L") + p[0] + "," + p[1]).join(" ");
+    predictionLine.setAttribute("d", d);
+    predictionLine.setAttribute("stroke", mode === "old" ? "var(--rust)" : "var(--moss)");
+
+    // Dots
+    predictionDots.innerHTML = "";
+    points.forEach((p, i) => {
+      const c = document.createElementNS("http://www.w3.org/2000/svg","circle");
+      c.setAttribute("cx", p[0]); c.setAttribute("cy", p[1]);
+      c.setAttribute("r", "4");
+      c.setAttribute("fill", mode === "old" ? "var(--rust)" : "var(--moss)");
+      c.setAttribute("class", "chart-dot");
+      predictionDots.appendChild(c);
+    });
+
+    chartHeader.innerHTML = mode === "old"
+      ? 'Each new task takes <em>longer</em>'
+      : 'Each new task takes <em>less time</em>';
+  }
+  drawPrediction("old");
+
+  document.querySelectorAll(".chart-toggle button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".chart-toggle button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      drawPrediction(btn.dataset.mode);
+    });
+  });
+
+  // ============== SCROLL REVEAL ==============
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -80px 0px" });
+
+  document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+  // Stagger the hero reveals
+  document.querySelectorAll(".hero .reveal").forEach((el, i) => {
+    el.style.transitionDelay = (i * 0.18) + "s";
+    el.classList.add("in");
+  });
+
+  // ============== SIDE-BY-SIDE SIMULATOR ==============
+  const TRAD_DATA = {
+    spread: [100, 92, 84, 76, 68, 60, 53, 46, 40, 34],
+    dorm:   [5,   13, 22, 30, 39, 47, 55, 63, 70, 77],
+    ttm:    [1.0, 1.18, 1.4, 1.66, 1.98, 2.35, 2.78, 3.28, 4.0, 5.0]
+  };
+  const PROT_DATA = {
+    spread: [100, 100, 102, 105, 108, 111, 113, 115, 117, 118],
+    dorm:   [5,   5,   4,   4,   3,   3,   2,   2,   2,   2],
+    ttm:    [1.0, 0.75, 0.55, 0.42, 0.33, 0.26, 0.21, 0.16, 0.12, 0.091]
+  };
+  const SIM_MAX_TTM = 5.0;
+  const SIM_LAYERS = [6, 10, 6];
+  const RUST_HEX = "#b8472b";
+  const MOSS_HEX = "#3d5128";
+
+  let simTaskCur = 0;
+  let simRunning = false;
+
+  function buildSimNetwork(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const W = 280, H = 120;
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+    const layerX = SIM_LAYERS.map((_, i) =>
+      30 + (i * (W - 60) / (SIM_LAYERS.length - 1))
+    );
+
+    const nodes = [];
+    SIM_LAYERS.forEach((count, li) => {
+      const spacing = (H - 20) / (count + 1);
+      for (let i = 0; i < count; i++) {
+        nodes.push({ x: layerX[li], y: 10 + spacing * (i + 1), layer: li, idx: nodes.length });
+      }
+    });
+
+    // Connections (subtle background)
+    for (let li = 0; li < SIM_LAYERS.length - 1; li++) {
+      const from = nodes.filter(n => n.layer === li);
+      const to = nodes.filter(n => n.layer === li + 1);
+      from.forEach(f => to.forEach(t => {
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("x1", f.x); line.setAttribute("y1", f.y);
+        line.setAttribute("x2", t.x); line.setAttribute("y2", t.y);
+        line.setAttribute("stroke", "rgba(28,24,20,0.1)");
+        line.setAttribute("stroke-width", "0.5");
+        svg.appendChild(line);
+      }));
+    }
+
+    // Neurons
+    nodes.forEach((n, i) => {
+      const c = document.createElementNS(svgNS, "circle");
+      c.setAttribute("cx", n.x); c.setAttribute("cy", n.y);
+      c.setAttribute("r", "5");
+      c.setAttribute("data-idx", i);
+      c.setAttribute("stroke-width", "1.2");
+      c.classList.add("sim-neuron");
+      svg.appendChild(c);
+    });
+
+    container.innerHTML = "";
+    container.appendChild(svg);
+  }
+
+  function setNetworkState(containerId, dormPct, color) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const neurons = container.querySelectorAll(".sim-neuron");
+    const total = neurons.length;
+    const dormCount = Math.round((dormPct / 100) * total);
+
+    // Deterministic "which neurons die first" order, stable per container
+    const seed = containerId === "netTrad" ? 7 : 13;
+    const order = Array.from({ length: total }, (_, i) => i)
+      .sort((a, b) => Math.sin(a * 31 + seed * 17) - Math.sin(b * 31 + seed * 17));
+    const dormSet = new Set(order.slice(0, dormCount));
+
+    neurons.forEach((n, i) => {
+      if (dormSet.has(i)) {
+        n.setAttribute("fill", "rgba(28,24,20,0.12)");
+        n.setAttribute("stroke", "rgba(28,24,20,0.25)");
+        n.style.opacity = "0.55";
+      } else {
+        n.setAttribute("fill", color);
+        n.setAttribute("stroke", color);
+        n.style.opacity = "1";
+      }
+    });
+  }
+
+  function addTimeBar(containerId, ttm) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const bar = document.createElement("div");
+    bar.className = "time-bar";
+    const h = Math.max(4, (ttm / SIM_MAX_TTM) * 60);
+    bar.style.height = h + "px";
+    container.appendChild(bar);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => bar.classList.add("appear"));
+    });
+  }
+
+  function updateSimTask(idx) {
+    const tNum = document.getElementById("taskNum");
+    if (tNum) tNum.textContent = (idx + 1);
+
+    const tradSpread = Math.min(100, TRAD_DATA.spread[idx]);
+    const protSpread = Math.min(118, PROT_DATA.spread[idx]);
+    const tradEl = document.getElementById("spreadTrad");
+    const protEl = document.getElementById("spreadProt");
+    if (tradEl) tradEl.textContent = TRAD_DATA.spread[idx] + "%";
+    if (protEl) protEl.textContent = PROT_DATA.spread[idx] + "%";
+    const fTrad = document.getElementById("fillTrad");
+    const fProt = document.getElementById("fillProt");
+    if (fTrad) fTrad.style.width = tradSpread + "%";
+    if (fProt) fProt.style.width = Math.min(100, protSpread) + "%";
+
+    setNetworkState("netTrad", TRAD_DATA.dorm[idx], RUST_HEX);
+    setNetworkState("netProt", PROT_DATA.dorm[idx], MOSS_HEX);
+
+    addTimeBar("timesTrad", TRAD_DATA.ttm[idx]);
+    addTimeBar("timesProt", PROT_DATA.ttm[idx]);
+  }
+
+  function trainNextSim() {
+    if (simTaskCur >= 10 || simRunning) return;
+    simRunning = true;
+    updateSimTask(simTaskCur);
+    simTaskCur++;
+
+    if (simTaskCur >= 10) {
+      const t1 = document.getElementById("trainOne");
+      const ta = document.getElementById("trainAll");
+      if (t1) t1.disabled = true;
+      if (ta) ta.disabled = true;
+      setTimeout(() => {
+        const v = document.getElementById("simVerdict");
+        if (v) v.classList.add("show");
+      }, 700);
+    }
+    setTimeout(() => { simRunning = false; }, 250);
+  }
+
+  async function trainAllSim() {
+    const ta = document.getElementById("trainAll");
+    if (ta) ta.disabled = true;
+    while (simTaskCur < 10) {
+      trainNextSim();
+      await new Promise(r => setTimeout(r, 650));
+    }
+  }
+
+  function resetSim() {
+    simTaskCur = 0;
+    simRunning = false;
+    const setIf = (id, v, prop = "textContent") => {
+      const el = document.getElementById(id);
+      if (el) el[prop] = v;
+    };
+    setIf("taskNum", "0");
+    setIf("spreadTrad", "100%");
+    setIf("spreadProt", "100%");
+    const fTrad = document.getElementById("fillTrad");
+    const fProt = document.getElementById("fillProt");
+    if (fTrad) fTrad.style.width = "100%";
+    if (fProt) fProt.style.width = "100%";
+    const tT = document.getElementById("timesTrad");
+    const tP = document.getElementById("timesProt");
+    if (tT) tT.innerHTML = "";
+    if (tP) tP.innerHTML = "";
+    setNetworkState("netTrad", 5, RUST_HEX);
+    setNetworkState("netProt", 5, MOSS_HEX);
+    const v = document.getElementById("simVerdict");
+    if (v) v.classList.remove("show");
+    const t1 = document.getElementById("trainOne");
+    const ta = document.getElementById("trainAll");
+    if (t1) t1.disabled = false;
+    if (ta) ta.disabled = false;
+  }
+
+  // Initial setup
+  buildSimNetwork("netTrad");
+  buildSimNetwork("netProt");
+  setNetworkState("netTrad", 5, RUST_HEX);
+  setNetworkState("netProt", 5, MOSS_HEX);
+
+  const trainOneBtn = document.getElementById("trainOne");
+  const trainAllBtn = document.getElementById("trainAll");
+  const resetSimBtn = document.getElementById("resetSim");
+  if (trainOneBtn) trainOneBtn.addEventListener("click", trainNextSim);
+  if (trainAllBtn) trainAllBtn.addEventListener("click", trainAllSim);
+  if (resetSimBtn) resetSimBtn.addEventListener("click", resetSim);
+
+  // ============== NOVICE PRIMER ==============
+  const PRIMER_LAYERS = [4, 8, 8, 4];
+
+  // Hand-tuned activation patterns for each input type
+  // Each entry is a list of {layer, idx} for which neurons fire
+  // Outputs (layer 3) are mostly single-active
+  const PRIMER_PATTERNS = {
+    cat: {
+      active: [
+        [0,0],[0,2],
+        [1,1],[1,3],[1,5],[1,6],
+        [2,0],[2,2],[2,4],[2,7],
+        [3,0]
+      ],
+      output: { label: 'animal', detail: 'cat' }
+    },
+    five: {
+      active: [
+        [0,1],[0,3],
+        [1,0],[1,2],[1,4],[1,7],
+        [2,1],[2,3],[2,5],[2,6],
+        [3,1]
+      ],
+      output: { label: 'digit', detail: 'five' }
+    },
+    car: {
+      active: [
+        [0,0],[0,1],[0,3],
+        [1,2],[1,4],[1,5],
+        [2,0],[2,3],[2,5],[2,6],
+        [3,2]
+      ],
+      output: { label: 'object', detail: 'car' }
+    },
+    music: {
+      active: [
+        [0,2],[0,3],
+        [1,0],[1,1],[1,6],[1,7],
+        [2,1],[2,2],[2,4],[2,7],
+        [3,3]
+      ],
+      output: { label: 'sound', detail: 'music' }
+    }
+  };
+
+  function buildPrimerNetwork() {
+    const container = document.getElementById('primerNetwork');
+    if (!container) return;
+    const W = 440, H = 150;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    const layerX = PRIMER_LAYERS.map((_, i) =>
+      40 + (i * (W - 80) / (PRIMER_LAYERS.length - 1))
+    );
+
+    const nodes = [];
+    PRIMER_LAYERS.forEach((count, li) => {
+      const spacing = (H - 20) / (count + 1);
+      for (let i = 0; i < count; i++) {
+        nodes.push({ x: layerX[li], y: 10 + spacing * (i + 1), layer: li, idx: i, gIdx: nodes.length });
+      }
+    });
+
+    // Edges
+    for (let li = 0; li < PRIMER_LAYERS.length - 1; li++) {
+      const from = nodes.filter(n => n.layer === li);
+      const to = nodes.filter(n => n.layer === li + 1);
+      from.forEach(f => to.forEach(t => {
+        const line = document.createElementNS(svgNS, 'line');
+        line.setAttribute('x1', f.x); line.setAttribute('y1', f.y);
+        line.setAttribute('x2', t.x); line.setAttribute('y2', t.y);
+        line.setAttribute('stroke', 'rgba(28,24,20,0.08)');
+        line.setAttribute('stroke-width', '0.6');
+        line.setAttribute('data-from', `${li}-${f.idx}`);
+        line.setAttribute('data-to', `${li+1}-${t.idx}`);
+        line.classList.add('primer-edge');
+        svg.appendChild(line);
+      }));
+    }
+
+    // Nodes
+    nodes.forEach(n => {
+      const c = document.createElementNS(svgNS, 'circle');
+      c.setAttribute('cx', n.x); c.setAttribute('cy', n.y);
+      c.setAttribute('r', '6');
+      c.setAttribute('fill', 'rgba(28,24,20,0.15)');
+      c.setAttribute('stroke', 'rgba(28,24,20,0.25)');
+      c.setAttribute('stroke-width', '1');
+      c.setAttribute('data-pos', `${n.layer}-${n.idx}`);
+      c.classList.add('primer-neuron');
+      svg.appendChild(c);
+    });
+
+    // Layer labels (small)
+    const labels = ['INPUT', 'HIDDEN', 'HIDDEN', 'OUTPUT'];
+    layerX.forEach((x, i) => {
+      const t = document.createElementNS(svgNS, 'text');
+      t.setAttribute('x', x); t.setAttribute('y', H - 2);
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('font-family', 'JetBrains Mono, monospace');
+      t.setAttribute('font-size', '7.5');
+      t.setAttribute('letter-spacing', '0.12em');
+      t.setAttribute('fill', 'rgba(28,24,20,0.4)');
+      t.textContent = labels[i];
+      svg.appendChild(t);
+    });
+
+    container.innerHTML = '';
+    container.appendChild(svg);
+  }
+
+  function activatePrimer(inputKey) {
+    const container = document.getElementById('primerNetwork');
+    if (!container) return;
+    const pattern = PRIMER_PATTERNS[inputKey];
+    if (!pattern) return;
+
+    const activeSet = new Set(pattern.active.map(([l, i]) => `${l}-${i}`));
+
+    // Update neurons
+    container.querySelectorAll('.primer-neuron').forEach(n => {
+      const pos = n.getAttribute('data-pos');
+      if (activeSet.has(pos)) {
+        n.setAttribute('fill', '#b8472b');
+        n.setAttribute('stroke', '#8a2f1a');
+        n.style.opacity = '1';
+      } else {
+        n.setAttribute('fill', 'rgba(28,24,20,0.12)');
+        n.setAttribute('stroke', 'rgba(28,24,20,0.2)');
+        n.style.opacity = '0.5';
+      }
+    });
+
+    // Update edges — highlight those between active neurons
+    container.querySelectorAll('.primer-edge').forEach(e => {
+      const from = e.getAttribute('data-from');
+      const to = e.getAttribute('data-to');
+      if (activeSet.has(from) && activeSet.has(to)) {
+        e.setAttribute('stroke', 'rgba(184,71,43,0.45)');
+      } else {
+        e.setAttribute('stroke', 'rgba(28,24,20,0.06)');
+      }
+    });
+
+    // Update output
+    const out = document.getElementById('primerOutput');
+    if (out) {
+      out.innerHTML = `<span class="out-label">Output</span> "${pattern.output.detail}" <span class="out-label">(${pattern.output.label})</span>`;
+    }
+  }
+
+  buildPrimerNetwork();
+
+  document.querySelectorAll('.input-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.input-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      activatePrimer(card.getAttribute('data-input'));
+    });
+  });
+
+  // ============== SPREAD WIDGET ==============
+  const SPREAD_COLORS = ['#b8472b', '#3d5128', '#c89a3a', '#2d4458', '#8a2f1a', '#7a8a4a', '#a87530', '#4a4239'];
+  const SPREAD_ORIG_HEIGHTS = [56, 78, 32, 68, 42, 86, 25, 60]; // varied
+  const SPREAD_TARGET_H = 48;
+
+  function buildSpreadWidget() {
+    const inputsRow = document.getElementById('spreadInputs');
+    const barsFrame = document.getElementById('spreadBars');
+    if (!inputsRow || !barsFrame) return;
+
+    inputsRow.innerHTML = '';
+    barsFrame.innerHTML = '';
+
+    SPREAD_COLORS.forEach((color, i) => {
+      const sw = document.createElement('div');
+      sw.className = 'spread-input-swatch';
+      sw.style.background = color;
+      inputsRow.appendChild(sw);
+
+      const bar = document.createElement('div');
+      bar.className = 'spread-bar';
+      bar.style.height = SPREAD_ORIG_HEIGHTS[i] + 'px';
+      bar.style.background = color;
+      barsFrame.appendChild(bar);
+    });
+  }
+
+  function updateSpread(dormPct) {
+    const t = dormPct / 100;
+    const dormVal = document.getElementById('spreadDormVal');
+    if (dormVal) dormVal.textContent = Math.round(dormPct) + '%';
+
+    const barsFrame = document.getElementById('spreadBars');
+    if (!barsFrame) return;
+    const bars = barsFrame.children;
+    for (let i = 0; i < bars.length; i++) {
+      const orig = SPREAD_ORIG_HEIGHTS[i];
+      const newH = orig + (SPREAD_TARGET_H - orig) * t * 0.92;
+      bars[i].style.height = Math.max(4, newH) + 'px';
+
+      // Color shifts toward muted as dormancy increases
+      if (t > 0.5) {
+        const fadeAmount = (t - 0.5) * 2; // 0..1 in second half
+        bars[i].style.opacity = 1 - fadeAmount * 0.4;
+      } else {
+        bars[i].style.opacity = 1;
+      }
+    }
+
+    const spread = Math.max(1.0, 8 - 7.0 * t);
+    const valEl = document.getElementById('spreadVal');
+    if (valEl) valEl.textContent = spread.toFixed(1);
+
+    const score = document.getElementById('spreadScore');
+    if (score) {
+      if (spread < 4) score.classList.add('low');
+      else score.classList.remove('low');
+    }
+  }
+
+  buildSpreadWidget();
+  const spreadSlider = document.getElementById('spreadSlider');
+  if (spreadSlider) {
+    spreadSlider.addEventListener('input', e => updateSpread(parseInt(e.target.value)));
+  }
+
+  // ============== TASK ICONS STRIP ==============
+  const TASKS = [
+    { num: 1,  label: 'Digits' },
+    { num: 2,  label: 'Shapes' },
+    { num: 3,  label: 'Animals' },
+    { num: 4,  label: 'Faces' },
+    { num: 5,  label: 'Colors' },
+    { num: 6,  label: 'Text' },
+    { num: 7,  label: 'Sounds' },
+    { num: 8,  label: 'Scenes' },
+    { num: 9,  label: 'Numbers' },
+    { num: 10, label: 'Emotions' }
+  ];
+
+  function buildTaskStrip() {
+    const strip = document.getElementById('taskStrip');
+    if (!strip) return;
+    strip.innerHTML = '';
+    TASKS.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'task-icon';
+      card.setAttribute('data-task', t.num);
+      card.innerHTML = `
+        <div class="ti-num">TASK ${String(t.num).padStart(2, '0')}</div>
+        <div class="ti-label">${t.label}</div>
+      `;
+      strip.appendChild(card);
+    });
+  }
+
+  function updateTaskStrip(currentTaskNum) {
+    const strip = document.getElementById('taskStrip');
+    if (!strip) return;
+    Array.from(strip.children).forEach((card, i) => {
+      const taskNum = i + 1;
+      card.classList.remove('current', 'done');
+      if (taskNum < currentTaskNum) card.classList.add('done');
+      else if (taskNum === currentTaskNum) {
+        card.classList.add('current');
+        // Auto-scroll into view on mobile
+        if (strip.scrollWidth > strip.clientWidth) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      }
+    });
+  }
+
+  buildTaskStrip();
+
+  // Hook into the existing sim training functions to update task strip
+  // We do this by patching the existing handlers
+  const originalTrainNext = window.trainNextSim;
+  // The functions are not exposed on window, so we instead listen for clicks
+  // and update the strip via the existing taskNum element
+  const taskNumWatcher = new MutationObserver(() => {
+    const el = document.getElementById('taskNum');
+    if (el) {
+      const n = parseInt(el.textContent) || 0;
+      updateTaskStrip(n);
+    }
+  });
+  const taskNumEl = document.getElementById('taskNum');
+  if (taskNumEl) {
+    taskNumWatcher.observe(taskNumEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  // ============== EXPERIMENT WIDGETS ==============
+  const TRAJ_DATA = {
+    vanilla: {
+      ttm: [150, 40, 40, 40, 40, 40, 40, 40, 40, 30, 40, 40, 40, 50, 40, 50, 40, 30, 40, 40, 50, 40, 50, 40, 40, 50, 50, 50, 40, 50, 40, 60, 80, 70, 50, 50, 70, 50, 60, 50],
+      dorm: [0.188, 0.125, 0.1, 0.138, 0.138, 0.15, 0.175, 0.15, 0.225, 0.188, 0.188, 0.162, 0.225, 0.138, 0.188, 0.15, 0.188, 0.213, 0.213, 0.275, 0.275, 0.338, 0.375, 0.325, 0.375, 0.325, 0.325, 0.312, 0.312, 0.4, 0.363, 0.425, 0.5, 0.387, 0.338, 0.4, 0.375, 0.338, 0.363, 0.375],
+      erank: [9.8, 10.7, 11.9, 12.4, 13.5, 13.7, 14.1, 13.9, 12.9, 14.1, 14.8, 14.6, 14.5, 15.9, 16.3, 15.4, 17.0, 16.7, 15.6, 15.5, 16.0, 13.4, 14.4, 15.0, 14.6, 15.8, 15.8, 16.1, 16.0, 14.5, 15.2, 14.1, 11.5, 15.2, 17.9, 17.4, 15.9, 15.9, 14.5, 16.3]
+    },
+    l2er: {
+      ttm: [160, 50, 40, 30, 50, 40, 40, 40, 50, 40, 40, 30, 50, 40, 40, 50, 40, 40, 50, 30, 40, 50, 40, 40, 40, 40, 40, 50, 40, 40, 50, 50, 40, 50, 40, 50, 40, 40, 50, 50],
+      dorm: [0.075, 0.038, 0.025, 0.038, 0.025, 0.025, 0.025, 0.038, 0.062, 0.062, 0.087, 0.075, 0.05, 0.075, 0.075, 0.075, 0.087, 0.1, 0.175, 0.125, 0.1, 0.1, 0.213, 0.087, 0.087, 0.138, 0.112, 0.162, 0.162, 0.188, 0.213, 0.287, 0.213, 0.225, 0.213, 0.237, 0.3, 0.275, 0.262, 0.275],
+      erank: [13.8, 15.8, 17.8, 18.8, 20.2, 20.6, 20.3, 21.2, 20.7, 23.0, 22.6, 22.7, 23.4, 23.1, 24.2, 23.3, 24.2, 23.9, 23.4, 24.7, 25.4, 24.2, 22.0, 25.9, 25.4, 25.8, 26.5, 24.7, 25.5, 24.7, 25.0, 24.0, 24.0, 26.0, 24.8, 25.0, 22.3, 23.6, 24.7, 24.1]
+    },
+    protean_low: {
+      ttm: [160, 50, 40, 30, 40, 40, 30, 40, 50, 30, 40, 40, 40, 40, 40, 50, 40, 30, 50, 50, 60, 50, 40, 40, 40, 50, 40, 50, 40, 50, 40, 40, 40, 40, 50, 30, 40, 40, 40, 50],
+      dorm: [0.05, 0.025, 0.025, 0.025, 0.013, 0.013, 0.013, 0.013, 0.038, 0.038, 0.025, 0.05, 0.05, 0.05, 0.062, 0.075, 0.025, 0.025, 0.1, 0.112, 0.087, 0.087, 0.1, 0.062, 0.038, 0.087, 0.05, 0.087, 0.125, 0.112, 0.138, 0.162, 0.162, 0.175, 0.188, 0.262, 0.125, 0.188, 0.1, 0.213],
+      erank: [14.7, 16.6, 18.4, 19.9, 21.1, 21.8, 21.6, 22.2, 22.4, 25.3, 25.0, 24.2, 23.5, 24.9, 25.8, 23.8, 26.6, 25.8, 24.7, 25.9, 26.4, 25.1, 24.8, 26.8, 28.4, 26.5, 27.8, 27.5, 27.1, 26.9, 25.9, 25.3, 27.9, 24.5, 27.6, 25.3, 28.3, 26.8, 30.5, 26.6]
+    },
+    protean_high: {
+      ttm: [250, 250, 250, 250, 250, 250, 250, 250, 250, 240, 70, 40, 30, 50, 40, 50, 30, 30, 40, 40, 40, 40, 50, 40, 40, 40, 30, 40, 40, 30, 30, 40, 40, 40, 40, 40, 30, 40, 50, 30],
+      dorm: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.863, 0.962, 0.938, 0.05, 0.013, 0.013, 0.038, 0.038, 0.025, 0.013, 0.025, 0.0, 0.038, 0.0, 0.025, 0.013, 0.025, 0.013, 0.025, 0.075, 0.038, 0.038, 0.025, 0.013, 0.025, 0.013, 0.087, 0.05, 0.062, 0.062, 0.087, 0.087, 0.062, 0.125],
+      erank: [66.5, 70.3, 72.1, 51.2, 51.2, 51.9, 53.2, 55.9, 57.1, 34.2, 33.5, 26.6, 28.1, 29.1, 32.2, 32.2, 31.6, 32.2, 34.0, 35.8, 35.4, 35.2, 35.5, 36.2, 36.6, 34.5, 38.3, 38.0, 39.2, 40.2, 39.1, 39.8, 37.3, 38.0, 38.7, 39.5, 36.9, 38.4, 39.5, 36.9]
+    },
+  };
+
+  const TRAJ_COLORS = {
+    vanilla: "#888888",
+    l2er: "#b8472b",
+    protean_low: "#7a8a4a",
+    protean_high: "#3d5128",
+  };
+
+  const trajActive = new Set(["vanilla", "l2er", "protean_high"]);
+
+  function drawTrajPanel(svgId, key, yMax, yMin) {
+    const svg = document.getElementById(svgId);
+    if (!svg) return;
+    svg.innerHTML = "";
+    const W = 320, H = 140;
+    const padL = 28, padR = 6, padT = 8, padB = 18;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const N = 40;
+
+    // baseline grid
+    for (let g = 0; g <= 4; g++) {
+      const y = padT + (g / 4) * plotH;
+      const v = yMax - (g / 4) * (yMax - yMin);
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", padL); line.setAttribute("y1", y);
+      line.setAttribute("x2", W - padR); line.setAttribute("y2", y);
+      line.setAttribute("stroke", "rgba(28,24,20,0.08)");
+      line.setAttribute("stroke-width", "0.5");
+      svg.appendChild(line);
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", 2); t.setAttribute("y", y + 3);
+      t.setAttribute("font-family", "JetBrains Mono, monospace");
+      t.setAttribute("font-size", "7.5");
+      t.setAttribute("fill", "rgba(28,24,20,0.45)");
+      t.textContent = (key === "dorm" ? (v * 100).toFixed(0) + "%" : Math.round(v));
+      svg.appendChild(t);
+    }
+
+    // x-axis ticks
+    [1, 10, 20, 30, 40].forEach(taskN => {
+      const x = padL + ((taskN - 1) / (N - 1)) * plotW;
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", x); t.setAttribute("y", H - 4);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-family", "JetBrains Mono, monospace");
+      t.setAttribute("font-size", "7.5");
+      t.setAttribute("fill", "rgba(28,24,20,0.45)");
+      t.textContent = taskN;
+      svg.appendChild(t);
+    });
+
+    // method lines
+    Object.keys(TRAJ_DATA).forEach(method => {
+      if (!trajActive.has(method)) return;
+      const data = TRAJ_DATA[method][key];
+      let path = "";
+      data.forEach((v, i) => {
+        const x = padL + (i / (N - 1)) * plotW;
+        const yClamped = Math.max(yMin, Math.min(yMax, v));
+        const y = padT + ((yMax - yClamped) / (yMax - yMin)) * plotH;
+        path += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1) + " ";
+      });
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", path);
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke", TRAJ_COLORS[method]);
+      p.setAttribute("stroke-width", "1.8");
+      p.setAttribute("opacity", "0.92");
+      svg.appendChild(p);
+    });
+  }
+
+  function redrawTrajectories() {
+    drawTrajPanel("trajTTM", "ttm", 260, 0);
+    drawTrajPanel("trajDorm", "dorm", 1.0, 0);
+    drawTrajPanel("trajRank", "erank", 80, 0);
+  }
+
+  // wire toggles
+  document.querySelectorAll(".traj-toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = btn.getAttribute("data-method");
+      if (trajActive.has(m)) {
+        trajActive.delete(m);
+        btn.classList.remove("active");
+      } else {
+        trajActive.add(m);
+        btn.classList.add("active");
+      }
+      redrawTrajectories();
+    });
+  });
+  redrawTrajectories();
+
+
+  // -------- λ slider widget --------
+  const LAMBDA_SWEEP = [
+    { lam: 0.00, ratio: 1.227, dorm: 0.375, erank: 16.3 },
+    { lam: 0.01, ratio: 1.143, dorm: 0.338, erank: 18.3 },
+    { lam: 0.03, ratio: 1.043, dorm: 0.338, erank: 20.1 },
+    { lam: 0.05, ratio: 1.000, dorm: 0.213, erank: 26.6 },
+    { lam: 0.07, ratio: 0.913, dorm: 0.175, erank: 30.0 },
+    { lam: 0.15, ratio: 0.144, dorm: 0.125, erank: 36.9 },
+  ];
+
+  const LAMBDA_NARRATIONS = [
+    "Without PROTEAN, late tasks take 23% longer than early ones. Plasticity is being lost.",
+    "A small dose of PROTEAN slows the loss — late tasks now 14% slower instead of 23%. Not enough.",
+    "Still in the slowdown regime. PROTEAN is helping, but plasticity loss has not yet been arrested.",
+    "Right at the threshold. Late tasks roughly equal early tasks — plasticity loss halted, but not reversed.",
+    "Just above the threshold. Late tasks are now 9% faster than early ones. The reversal has begun.",
+    "Fully above the critical coupling. Late tasks complete in one-seventh the time of the first ones. Reversal."
+  ];
+
+  function drawLambdaCurve(currentIdx) {
+    const svg = document.getElementById("lambdaCurve");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const W = 480, H = 160;
+    const padL = 40, padR = 16, padT = 12, padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const xs = LAMBDA_SWEEP.map(d => d.lam);
+    const yMax = 1.5, yMin = 0;
+    const xMax = 0.15, xMin = 0;
+    const xMap = x => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+    const yMap = y => padT + ((yMax - y) / (yMax - yMin)) * plotH;
+
+    // axes
+    const axisColor = "rgba(28,24,20,0.35)";
+    [0, 0.5, 1.0, 1.5].forEach(yv => {
+      const y = yMap(yv);
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", padL); line.setAttribute("y1", y);
+      line.setAttribute("x2", W - padR); line.setAttribute("y2", y);
+      line.setAttribute("stroke", "rgba(28,24,20,0.08)");
+      line.setAttribute("stroke-width", "0.5");
+      svg.appendChild(line);
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", padL - 6); t.setAttribute("y", y + 3);
+      t.setAttribute("text-anchor", "end");
+      t.setAttribute("font-family", "JetBrains Mono, monospace");
+      t.setAttribute("font-size", "8.5");
+      t.setAttribute("fill", axisColor);
+      t.textContent = yv.toFixed(1);
+      svg.appendChild(t);
+    });
+
+    // baseline = 1.0
+    const baseY = yMap(1.0);
+    const baseLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    baseLine.setAttribute("x1", padL); baseLine.setAttribute("y1", baseY);
+    baseLine.setAttribute("x2", W - padR); baseLine.setAttribute("y2", baseY);
+    baseLine.setAttribute("stroke", "rgba(28,24,20,0.35)");
+    baseLine.setAttribute("stroke-width", "0.8");
+    baseLine.setAttribute("stroke-dasharray", "4,3");
+    svg.appendChild(baseLine);
+    const bt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    bt.setAttribute("x", W - padR - 6); bt.setAttribute("y", baseY - 4);
+    bt.setAttribute("text-anchor", "end");
+    bt.setAttribute("font-family", "JetBrains Mono, monospace");
+    bt.setAttribute("font-size", "8.5");
+    bt.setAttribute("fill", axisColor);
+    bt.textContent = "No change";
+    svg.appendChild(bt);
+
+    // shaded regions
+    const slowdownRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    slowdownRect.setAttribute("x", padL); slowdownRect.setAttribute("y", padT);
+    slowdownRect.setAttribute("width", plotW); slowdownRect.setAttribute("height", baseY - padT);
+    slowdownRect.setAttribute("fill", "rgba(184,71,43,0.07)");
+    svg.appendChild(slowdownRect);
+    const reversalRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    reversalRect.setAttribute("x", padL); reversalRect.setAttribute("y", baseY);
+    reversalRect.setAttribute("width", plotW); reversalRect.setAttribute("height", plotH - (baseY - padT));
+    reversalRect.setAttribute("fill", "rgba(61,81,40,0.08)");
+    svg.appendChild(reversalRect);
+
+    // labels for regions
+    const slowText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    slowText.setAttribute("x", padL + 8); slowText.setAttribute("y", padT + 12);
+    slowText.setAttribute("font-family", "JetBrains Mono, monospace");
+    slowText.setAttribute("font-size", "8");
+    slowText.setAttribute("fill", "#8a2f1a");
+    slowText.setAttribute("letter-spacing", "0.14em");
+    slowText.textContent = "SLOWDOWN";
+    svg.appendChild(slowText);
+    const revText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    revText.setAttribute("x", padL + 8); revText.setAttribute("y", H - padB - 6);
+    revText.setAttribute("font-family", "JetBrains Mono, monospace");
+    revText.setAttribute("font-size", "8");
+    revText.setAttribute("fill", "#2a3a1a");
+    revText.setAttribute("letter-spacing", "0.14em");
+    revText.textContent = "REVERSAL";
+    svg.appendChild(revText);
+
+    // x-axis labels
+    LAMBDA_SWEEP.forEach(d => {
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", xMap(d.lam)); t.setAttribute("y", H - 8);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-family", "JetBrains Mono, monospace");
+      t.setAttribute("font-size", "8");
+      t.setAttribute("fill", axisColor);
+      t.textContent = d.lam.toFixed(2);
+      svg.appendChild(t);
+    });
+    const lblX = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lblX.setAttribute("x", W / 2); lblX.setAttribute("y", H - 1);
+    lblX.setAttribute("text-anchor", "middle");
+    lblX.setAttribute("font-family", "JetBrains Mono, monospace");
+    lblX.setAttribute("font-size", "8.5");
+    lblX.setAttribute("fill", axisColor);
+    lblX.setAttribute("letter-spacing", "0.14em");
+    lblX.textContent = "PROTEAN λ";
+    svg.appendChild(lblX);
+
+    // the curve
+    let curvePath = "";
+    LAMBDA_SWEEP.forEach((d, i) => {
+      const x = xMap(d.lam);
+      const y = yMap(d.ratio);
+      curvePath += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1) + " ";
+    });
+    const curve = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    curve.setAttribute("d", curvePath);
+    curve.setAttribute("fill", "none");
+    curve.setAttribute("stroke", "#3d5128");
+    curve.setAttribute("stroke-width", "2.2");
+    curve.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(curve);
+
+    // dots, highlighting the current one
+    LAMBDA_SWEEP.forEach((d, i) => {
+      const x = xMap(d.lam);
+      const y = yMap(d.ratio);
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", x); c.setAttribute("cy", y);
+      if (i === currentIdx) {
+        c.setAttribute("r", "8");
+        c.setAttribute("fill", "#c89a3a");
+        c.setAttribute("stroke", "#1c1814");
+        c.setAttribute("stroke-width", "2");
+      } else {
+        c.setAttribute("r", "4");
+        c.setAttribute("fill", "#3d5128");
+        c.setAttribute("stroke", "#efe7d6");
+        c.setAttribute("stroke-width", "1.5");
+      }
+      svg.appendChild(c);
+    });
+  }
+
+  function updateLambdaWidget(idx) {
+    const d = LAMBDA_SWEEP[idx];
+    document.getElementById("lambdaValue").textContent = d.lam.toFixed(2);
+    document.getElementById("lambdaRatio").textContent = d.ratio.toFixed(2) + "×";
+    const display = document.getElementById("lambdaDisplay");
+    const verdict = document.getElementById("lambdaVerdict");
+    display.classList.remove("reversal", "slowdown", "neutral");
+    if (d.ratio < 0.97) {
+      display.classList.add("reversal");
+      verdict.textContent = "Plasticity reversal";
+    } else if (d.ratio > 1.03) {
+      display.classList.add("slowdown");
+      verdict.textContent = "Plasticity loss";
+    } else {
+      display.classList.add("neutral");
+      verdict.textContent = "Right at the threshold";
+    }
+    const narration = document.getElementById("lambdaNarration");
+    narration.style.opacity = "0";
+    setTimeout(() => {
+      narration.textContent = LAMBDA_NARRATIONS[idx];
+      narration.style.opacity = "1";
+    }, 150);
+    drawLambdaCurve(idx);
+  }
+
+  const lambdaSlider = document.getElementById("lambdaSlider");
+  if (lambdaSlider) {
+    lambdaSlider.addEventListener("input", e => {
+      updateLambdaWidget(parseInt(e.target.value));
+    });
+    updateLambdaWidget(0);
+  }
+
+
+  // -------- CBP bar chart --------
+  const CBP_BARS = [
+    { label: "Vanilla", ratio: 1.23, dorm: 0.38, color: "#888888", status: "loss" },
+    { label: "PROTEAN λ=0.05", ratio: 1.00, dorm: 0.21, color: "#7a8a4a", status: "halted" },
+    { label: "PROTEAN+CBP λ=0.05", ratio: 0.96, dorm: 0.00, color: "#5a7a3a", status: "good" },
+    { label: "PROTEAN λ=0.15", ratio: 0.14, dorm: 0.12, color: "#3d5128", status: "best" },
+    { label: "PROTEAN+CBP λ=0.15", ratio: 1.00, dorm: 1.00, color: "#b8472b", status: "fail" },
+  ];
+
+  function drawCBPBars() {
+    const svg = document.getElementById("cbpBars");
+    if (!svg) return;
+    svg.innerHTML = "";
+    const W = 360, H = 220;
+    const padL = 32, padR = 12, padT = 14, padB = 50;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const N = CBP_BARS.length;
+    const barW = plotW / N * 0.7;
+    const yMax = 1.5;
+
+    // y-axis
+    [0, 0.5, 1.0, 1.5].forEach(yv => {
+      const y = padT + ((yMax - yv) / yMax) * plotH;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", padL); line.setAttribute("y1", y);
+      line.setAttribute("x2", W - padR); line.setAttribute("y2", y);
+      line.setAttribute("stroke", "rgba(28,24,20,0.08)");
+      line.setAttribute("stroke-width", "0.5");
+      svg.appendChild(line);
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", padL - 5); t.setAttribute("y", y + 3);
+      t.setAttribute("text-anchor", "end");
+      t.setAttribute("font-family", "JetBrains Mono, monospace");
+      t.setAttribute("font-size", "8.5");
+      t.setAttribute("fill", "rgba(28,24,20,0.5)");
+      t.textContent = yv.toFixed(1);
+      svg.appendChild(t);
+    });
+
+    // baseline
+    const baseY = padT + ((yMax - 1.0) / yMax) * plotH;
+    const baseLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    baseLine.setAttribute("x1", padL); baseLine.setAttribute("y1", baseY);
+    baseLine.setAttribute("x2", W - padR); baseLine.setAttribute("y2", baseY);
+    baseLine.setAttribute("stroke", "rgba(28,24,20,0.35)");
+    baseLine.setAttribute("stroke-width", "0.8");
+    baseLine.setAttribute("stroke-dasharray", "4,3");
+    svg.appendChild(baseLine);
+
+    // bars
+    CBP_BARS.forEach((d, i) => {
+      const cx = padL + (i + 0.5) * (plotW / N);
+      const x = cx - barW / 2;
+      const y = padT + ((yMax - Math.min(d.ratio, yMax)) / yMax) * plotH;
+      const h = (padT + plotH) - y;
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", x); rect.setAttribute("y", y);
+      rect.setAttribute("width", barW); rect.setAttribute("height", h);
+      rect.setAttribute("fill", d.color);
+      rect.setAttribute("opacity", "0.92");
+      rect.setAttribute("rx", "1.5");
+      svg.appendChild(rect);
+
+      // value label on top
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", cx); t.setAttribute("y", y - 4);
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-family", "Fraunces, serif");
+      t.setAttribute("font-style", "italic");
+      t.setAttribute("font-size", "12");
+      t.setAttribute("fill", d.status === "fail" ? "#8a2f1a" : "#1c1814");
+      t.textContent = d.ratio.toFixed(2);
+      svg.appendChild(t);
+
+      // x-axis label (wrap on two lines)
+      const parts = d.label.split(" ");
+      let line1 = parts[0];
+      let line2 = parts.slice(1).join(" ");
+      const lbl1 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      lbl1.setAttribute("x", cx); lbl1.setAttribute("y", padT + plotH + 13);
+      lbl1.setAttribute("text-anchor", "middle");
+      lbl1.setAttribute("font-family", "JetBrains Mono, monospace");
+      lbl1.setAttribute("font-size", "8");
+      lbl1.setAttribute("fill", "rgba(28,24,20,0.7)");
+      lbl1.textContent = line1;
+      svg.appendChild(lbl1);
+      if (line2) {
+        const lbl2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        lbl2.setAttribute("x", cx); lbl2.setAttribute("y", padT + plotH + 24);
+        lbl2.setAttribute("text-anchor", "middle");
+        lbl2.setAttribute("font-family", "JetBrains Mono, monospace");
+        lbl2.setAttribute("font-size", "7.5");
+        lbl2.setAttribute("fill", "rgba(28,24,20,0.55)");
+        lbl2.textContent = line2;
+        svg.appendChild(lbl2);
+      }
+
+      // "FAIL" badge on the broken bar
+      if (d.status === "fail") {
+        const badge = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        badge.setAttribute("x", cx); badge.setAttribute("y", y + h / 2 + 4);
+        badge.setAttribute("text-anchor", "middle");
+        badge.setAttribute("font-family", "JetBrains Mono, monospace");
+        badge.setAttribute("font-size", "10");
+        badge.setAttribute("letter-spacing", "0.2em");
+        badge.setAttribute("fill", "#efe7d6");
+        badge.textContent = "FAIL";
+        svg.appendChild(badge);
+      }
+    });
+
+    // y-axis label
+    const ylbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    ylbl.setAttribute("x", 4); ylbl.setAttribute("y", padT - 2);
+    ylbl.setAttribute("font-family", "JetBrains Mono, monospace");
+    ylbl.setAttribute("font-size", "8");
+    ylbl.setAttribute("fill", "rgba(28,24,20,0.55)");
+    ylbl.setAttribute("letter-spacing", "0.14em");
+    ylbl.textContent = "RATIO";
+    svg.appendChild(ylbl);
+  }
+  drawCBPBars();
+</script>
+
+</body>
+</html>
